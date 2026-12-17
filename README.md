@@ -34,6 +34,9 @@ npm install
 npm run dev                          # http://localhost:5173
 ```
 
+Ako Windows ne prepoznaje `pipenv`, svuda umesto `pipenv ...` kucaj `python -m pipenv ...`.
+Pipenv uvek pokreci iz foldera `backend/`, inace pravi nov, prazan `Pipfile`.
+
 ## Baza i migracije
 Tabele vise ne pravi aplikacija pri startu, nego migracije (folder `backend/migrations`, ide na git).
 
@@ -44,8 +47,15 @@ Tabele vise ne pravi aplikacija pri startu, nego migracije (folder `backend/migr
   pipenv run flask db upgrade                    # primeni ga na bazu
   ```
   Fajl migracije ide u isti commit sa modelom.
-- Greska `Table 'users' already exists`: baza je ostala od starog `db.create_all()`. Obrisi je sa
-  `docker compose down -v`, pa `docker compose up -d` i `flask db upgrade` (brise lokalne podatke).
+- Greska `Table 'users' already exists`: bazu je napravio stari `db.create_all()`. Oznaci da prvu
+  migraciju vec imas, pa izvrsi ostale (podaci ostaju):
+  ```
+  pipenv run flask db stamp d287ff9c863f         # "users" migracija; ne "head", on bi preskocio i novije
+  pipenv run flask db upgrade
+  pipenv run flask db check                      # treba: No new upgrade operations detected
+  ```
+  Ako `check` prijavi razlike, obrisi bazu (i lokalne podatke): `docker compose down -v`,
+  `docker compose up -d`, pa `pipenv run flask db upgrade`.
 - Greska `Multiple head revisions`: dvoje je napravilo migraciju u isto vreme. Spoji ih sa
   `pipenv run flask db merge heads -m "merge"`, pa `flask db upgrade`, i komituj i taj fajl.
 
