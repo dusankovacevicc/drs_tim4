@@ -17,6 +17,8 @@ def create_app(config_class=Config, redis_override=None):
     from .auth import auth_bp
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
 
+    from .auth import jwt_callbacks  # noqa: F401
+
     @app.get("/api/health")
     def health():
         return jsonify(status="ok")
