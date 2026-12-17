@@ -1,5 +1,6 @@
 from flask import jsonify, request
 from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_required
+from sqlalchemy.exc import IntegrityError
 
 from ..extensions import db
 from ..models import User
@@ -21,13 +22,20 @@ def register():
     user = User(**data)  # uloga je po defaultu PLANINAR
     user.set_password(password)
     db.session.add(user)
-    db.session.commit()
+    try:
+        db.session.commit()
+    except IntegrityError: 
+        db.session.rollback()
+        return jsonify(message="Neispravni podaci.",
+                       errors={"email": "Nalog sa ovim imejlom vec postoji."}), 409
+    return jsonify(user=user.to_dict()), 201
     return jsonify(user=user.to_dict()), 201
 
 
 @auth_bp.post("/login")
 def login():
-    body = request.get_json(silent=True) or {}
+    body = request.get_json(silent=True)
+    body = body if isinstance(body, dict) else {}
     email = str(body.get("email", "")).strip().lower()
     password = str(body.get("password", ""))
 

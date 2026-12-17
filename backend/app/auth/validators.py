@@ -11,7 +11,8 @@ REQUIRED = ["firstName", "lastName", "email", "password", "birthDate",
 def validate_registration(data):
     """Vraca (errors, cleaned). errors je dict: polje -> poruka."""
     errors = {}
-    data = data or {}
+    data = data if isinstance(data, dict) else {}
+    data = {f: "" if data.get(f) is None else str(data[f]) for f in REQUIRED}
 
     for field in REQUIRED:
         if not str(data.get(field, "")).strip():
@@ -42,6 +43,11 @@ def validate_registration(data):
         errors["gender"] = "Pol mora biti MUSKI, ZENSKI ili DRUGO."
 
     for field, max_len in [("firstName", 50), ("lastName", 50), ("country", 60),
+                           ("street", 100), ("streetNumber", 10)]:
+        if len(str(data.get(field, "")).strip()) > max_len:
+            errors[field] = f"Najvise {max_len} karaktera."
+
+    for field, max_len in [("email", 120), ("firstName", 50), ("lastName", 50), ("country", 60),
                            ("street", 100), ("streetNumber", 10)]:
         if len(str(data.get(field, "")).strip()) > max_len:
             errors[field] = f"Najvise {max_len} karaktera."
