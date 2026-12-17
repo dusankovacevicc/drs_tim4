@@ -1,0 +1,22 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+flask = "*"
+flask-sqlalchemy = "*"
+flask-migrate = "*"
+flask-jwt-extended = "*"
+flask-cors = "*"
+redis = "*"
+pymysql = "*"
+cryptography = "*"
+python-dotenv = "*"
+
+[dev-packages]
+fakeredis = "*"
+pytest = "*"
+
+[requires]
+python_version = "3.9"

@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# Env (tajne NE idu na git)
+.env
+*.local
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
