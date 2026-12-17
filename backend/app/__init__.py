@@ -14,9 +14,8 @@ def create_app(config_class=Config, redis_override=None):
     redis_client.init_app(app, redis_override)
     CORS(app, origins=[app.config["CLIENT_URL"]])
 
-    # Registracija blueprint-ova, svako dodaje svoj, npr:
-    # from .auth import auth_bp
-    # app.register_blueprint(auth_bp, url_prefix="/api/auth")
+    from .auth import auth_bp
+    app.register_blueprint(auth_bp, url_prefix="/api/auth")
 
     @app.get("/api/health")
     def health():
