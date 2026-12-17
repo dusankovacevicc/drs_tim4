@@ -2,7 +2,7 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 
 from .config import Config
-from .extensions import db, jwt, redis_client
+from .extensions import db, jwt, migrate, redis_client
 
 
 def create_app(config_class=Config, redis_override=None):
@@ -10,6 +10,7 @@ def create_app(config_class=Config, redis_override=None):
     app.config.from_object(config_class)
 
     db.init_app(app)
+    migrate.init_app(app, db)
     jwt.init_app(app)
     redis_client.init_app(app, redis_override)
     CORS(app, origins=[app.config["CLIENT_URL"]])
@@ -23,8 +24,7 @@ def create_app(config_class=Config, redis_override=None):
     def health():
         return jsonify(status="ok")
 
-    with app.app_context():
-        from . import models  # noqa: F401
-        db.create_all()  # privremeno, dok se ne uvede Flask-Migrate
+    # Flask-Migrate poredi ove modele sa bazom; tabele pravi "flask db upgrade"
+    from . import models  # noqa: F401
 
     return app

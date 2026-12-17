@@ -8,6 +8,7 @@ backend/    Flask Engine (app factory, blueprints, SQLAlchemy)
   app/
     models/     SQLAlchemy modeli
     config.py   podesavanja iz .env
+  migrations/ istorija promena baze (Flask-Migrate)
 frontend/   React + Vite
   src/
     api/        axios pozivi ka Engine-u
@@ -24,6 +25,7 @@ docker compose up -d                 # MySQL + Redis
 cd backend
 cp .env.example .env
 pipenv install --dev
+pipenv run flask db upgrade           # napravi/azurira tabele
 pipenv run python run.py             # http://localhost:5000/api/health
 
 cd frontend
@@ -31,6 +33,21 @@ cp .env.example .env
 npm install
 npm run dev                          # http://localhost:5173
 ```
+
+## Baza i migracije
+Tabele vise ne pravi aplikacija pri startu, nego migracije (folder `backend/migrations`, ide na git).
+
+- Posle svakog `git pull`: `pipenv run flask db upgrade`
+- Kad promenis ili dodas model: prvo povuci `main`, pa
+  ```
+  pipenv run flask db migrate -m "kratak opis"   # napravi fajl u migrations/versions, PROCITAJ ga
+  pipenv run flask db upgrade                    # primeni ga na bazu
+  ```
+  Fajl migracije ide u isti commit sa modelom.
+- Greska `Table 'users' already exists`: baza je ostala od starog `db.create_all()`. Obrisi je sa
+  `docker compose down -v`, pa `docker compose up -d` i `flask db upgrade` (brise lokalne podatke).
+- Greska `Multiple head revisions`: dvoje je napravilo migraciju u isto vreme. Spoji ih sa
+  `pipenv run flask db merge heads -m "merge"`, pa `flask db upgrade`, i komituj i taj fajl.
 
 ## Git pravila
 - `main` je uvek ispravan; niko ne pushuje direktno na njega.
