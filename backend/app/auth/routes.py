@@ -5,6 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from ..extensions import db
 from ..models import User
 from . import auth_bp
+from .service import block_seconds_left, register_failed_attempt, reset_failed_attempts
 from .validators import validate_registration
 
 
@@ -42,18 +43,29 @@ def login():
     if not email or not password:
         return jsonify(message="Unesite imejl i lozinku."), 400
 
+    left = block_seconds_left(email)
+    if left:
+        return jsonify(
+            message=f"Previse neuspesnih pokusaja. Pokusajte ponovo za {left // 60 + 1} min.",
+            blockedSeconds=left,
+        ), 429
+
     user = User.query.filter_by(email=email).first()
     if not user or not user.check_password(password):
-        # Ista poruka za pogresan imejl i pogresnu lozinku,
-        # da napadac ne moze da sazna koji imejlovi postoje
-        return jsonify(message="Pogresan imejl ili lozinka."), 401
+        remaining, blocked = register_failed_attempt(email)
+        if blocked:
+            return jsonify(
+                message=f"Nalog je privremeno blokiran na {blocked // 60} min.",
+                blockedSeconds=blocked,
+            ), 429
+        return jsonify(message="Pogresan imejl ili lozinka.", attemptsLeft=remaining), 401
 
+    reset_failed_attempts(email)
     token = create_access_token(
         identity=str(user.id),
         additional_claims={"role": user.role.value},
     )
     return jsonify(accessToken=token, user=user.to_dict()), 200
-
 
 @auth_bp.get("/me")
 @jwt_required()
