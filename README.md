@@ -15,15 +15,15 @@ frontend/   React + Vite
     context/    React context-i
     components/ zajednicke komponente
     pages/      stranice
-docker-compose.yml  MySQL + Redis
+docker-compose.yml  MySQL + Redis + Engine
 ```
 
 ## Pokretanje
 ```
-docker compose up -d                 # MySQL + Redis
+cp backend/.env.example backend/.env
+docker compose up -d mysql redis     # samo baza i Redis, Engine pokreces sam
 
 cd backend
-cp .env.example .env
 pipenv install --dev
 pipenv run flask db upgrade           # napravi/azurira tabele
 pipenv run python run.py             # http://localhost:5000/api/health
@@ -36,6 +36,14 @@ npm run dev                          # http://localhost:5173
 
 Ako Windows ne prepoznaje `pipenv`, svuda umesto `pipenv ...` kucaj `python -m pipenv ...`.
 Pipenv uvek pokreci iz foldera `backend/`, inace pravi nov, prazan `Pipfile`.
+
+## Pokretanje u Docker-u
+```
+docker compose up -d --build         # MySQL + Redis + Engine, http://localhost:5000/api/health
+docker compose logs -f engine        # ispis Engine-a
+docker compose stop engine           # ugasi ga pre nego sto pokrenes run.py (isti port 5000)
+```
+`--build` ponovo pravi image, treba posle svake izmene koda. Migracije se pokrecu same pri startu.
 
 ## Baza i migracije
 Tabele vise ne pravi aplikacija pri startu, nego migracije (folder `backend/migrations`, ide na git).
@@ -55,7 +63,7 @@ Tabele vise ne pravi aplikacija pri startu, nego migracije (folder `backend/migr
   pipenv run flask db check                      # treba: No new upgrade operations detected
   ```
   Ako `check` prijavi razlike, obrisi bazu (i lokalne podatke): `docker compose down -v`,
-  `docker compose up -d`, pa `pipenv run flask db upgrade`.
+  `docker compose up -d mysql redis`, pa `pipenv run flask db upgrade`.
 - Greska `Multiple head revisions`: dvoje je napravilo migraciju u isto vreme. Spoji ih sa
   `pipenv run flask db merge heads -m "merge"`, pa `flask db upgrade`, i komituj i taj fajl.
 
