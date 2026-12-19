@@ -67,6 +67,22 @@ Tabele vise ne pravi aplikacija pri startu, nego migracije (folder `backend/migr
 - Greska `Multiple head revisions`: dvoje je napravilo migraciju u isto vreme. Spoji ih sa
   `pipenv run flask db merge heads -m "merge"`, pa `flask db upgrade`, i komituj i taj fajl.
 
+## Slike
+`from app.uploads import save_image, delete_image` - `save_image(request.files["image"], "trails")` cuva
+sliku u `backend/uploads/trails/` i vraca URL (`/api/uploads/trails/...`) koji se upisuje u bazu.
+Na frontendu: `<img src={mediaUrl(url)} />` (`src/api/client.js`). U Docker-u slike su u volume-u `uploads`.
+
+## Profil (API)
+| Metod | Putanja | Opis |
+|---|---|---|
+| PUT | `/api/users/me` | izmena profila; lozinka opciono (`currentPassword` + `newPassword`) |
+| POST/DELETE | `/api/users/me/image` | upload (`multipart`, polje `image`) / brisanje profilne slike |
+
+Zastita ruta: `@role_required()` iz `app/auth/decorators.py` = samo prijavljen,
+`@role_required(Role.ADMIN)` = samo admin. Uloga se cita iz baze, korisnik je posle u `g.current_user`.
+Token se na frontendu cuva u `localStorage` pod kljucem `accessToken` (`TOKEN_KEY` u `src/api/client.js`);
+axios ga sam dodaje u svaki zahtev.
+
 ## Git pravila
 - `main` je uvek ispravan; niko ne pushuje direktno na njega.
 - Svako radi na svojoj grani: `feature/<sta-radis>` (npr. `feature/trails-crud`).

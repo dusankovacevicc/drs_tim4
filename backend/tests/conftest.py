@@ -13,9 +13,10 @@ class TestConfig(Config):
 
 
 @pytest.fixture
-def app():
+def app(tmp_path):
     """Aplikacija sa praznom bazom u memoriji; svaki test dobija novu."""
     app = create_app(TestConfig, redis_override=fakeredis.FakeRedis(decode_responses=True))
+    app.config["UPLOAD_FOLDER"] = str(tmp_path / "uploads")
     with app.app_context():
         db.create_all()  # testovima ne trebaju migracije, samo tabele
         yield app
