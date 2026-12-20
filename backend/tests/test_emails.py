@@ -3,6 +3,7 @@ import smtplib
 
 import fakeredis
 import pytest
+import redis
 
 import worker
 from app.config import Config
@@ -94,6 +95,38 @@ def test_neispravna_poruka_ne_rusi_worker(r):
     assert worker.process_one(r, SmtpConfig, timeout=1) is True
     assert worker.process_one(r, SmtpConfig, timeout=1) is True
     assert r.llen(FAILED_KEY) == 2 and FakeSMTP.sent == []
+
+
+@pytest.mark.parametrize("bad", [
+    {"to": "ana@test.com", "subject": "Red\nBcc: svi@test.com", "body": "Tekst"},  # novi red u naslovu
+    {"to": "ana@test.com", "subject": "Naslov", "body": None},
+    {"to": "ana@test.com", "subject": 5, "body": "Tekst"},
+    ["nije", "recnik"],
+])
+def test_poruka_koja_se_ne_moze_poslati_ide_u_failed(r, bad):
+    r.lpush(QUEUE_KEY, json.dumps(bad))
+    queue(r, "sledeci@test.com")  # stigao posle; mora da ode i pored loseg pre njega
+    assert worker.process_one(r, SmtpConfig, timeout=1) is True
+    assert worker.process_one(r, SmtpConfig, timeout=1) is True
+    assert r.llen(FAILED_KEY) == 1
+    assert [m["To"] for m in FakeSMTP.sent] == ["sledeci@test.com"]
+
+
+def test_send_email_cisti_naslov_i_telo(app):
+    send_email("ana@test.com\r\n", "Red\r\nBcc: svi@test.com", None)
+    msg = json.loads(redis_client.rpop(QUEUE_KEY))
+    assert msg["to"] == "ana@test.com"
+    assert msg["subject"] == "Red Bcc: svi@test.com"
+    assert msg["body"] == ""
+
+
+def test_send_email_kad_redis_ne_radi(app):
+    class DownRedis:
+        def lpush(self, *args):
+            raise redis.ConnectionError("Redis ne radi")
+
+    redis_client.init_app(app, DownRedis())
+    assert send_email("ana@test.com", "Naslov", "Tekst") is False
 
 
 def test_bez_smtp_servera_samo_ispise(r, caplog):

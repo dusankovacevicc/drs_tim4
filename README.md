@@ -95,7 +95,9 @@ send_email(user.email, "Zahtev za autora je odobren", "Sada mozete da dodajete s
 - U Docker-u worker radi sam (servis `email-worker`), a svi poslati imejlovi se vide na http://localhost:8025 (Mailpit).
 - Lokalno: `docker compose up -d mysql redis mailpit`, pa u novom terminalu `pipenv run python worker.py`.
 - Proba: `pipenv run flask test-email ana@primer.rs`, pa pogledaj http://localhost:8025.
-- Imejlovi koji ni posle 3 pokusaja nisu poslati ostaju u Redis listi `email:failed`.
+- Imejlovi koji nisu poslati (ni posle 3 pokusaja, ili su neispravni) ostaju u Redis listi `email:failed`.
+- Pravi SMTP u Docker-u: napravi `.env` pored `docker-compose.yml` (ne ide na git) sa
+  `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_TLS=1`, `SMTP_USER=...`, `SMTP_PASSWORD=...` (app password).
 
 ## Git pravila
 - `main` je uvek ispravan; niko ne pushuje direktno na njega.

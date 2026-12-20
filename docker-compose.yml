@@ -41,13 +41,18 @@ services:
   email-worker:
     build: ./backend   # isti kod kao Engine, samo pokrece worker.py umesto servera
     command: ["python", "worker.py"]
+    restart: unless-stopped   # ako ipak padne, Docker ga sam ponovo pokrene
     env_file:
       - path: ./backend/.env
         required: false
     environment:
       REDIS_URL: redis://redis:6379/0
-      SMTP_HOST: mailpit
-      SMTP_PORT: "1025"
+      # Podrazumevano Mailpit; pravi SMTP (Gmail, Brevo) se zadaje u .env pored ovog fajla
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_TLS: ${SMTP_TLS:-0}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
     depends_on:
       - redis
       - mailpit

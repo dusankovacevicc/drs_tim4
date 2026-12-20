@@ -9,6 +9,8 @@ Tako HTTP zahtev ne ceka SMTP server, kome zna da treba i nekoliko sekundi.
 import json
 
 import click
+import redis
+from flask import current_app
 
 from .extensions import redis_client
 
@@ -17,9 +19,25 @@ FAILED_KEY = "email:failed"  # poruke koje ni posle MAX_ATTEMPTS pokusaja nisu p
 MAX_ATTEMPTS = 3
 
 
+def _one_line(value):
+    """Novi red u adresi ili naslovu bi pokvario zaglavlje imejla, pa ga menja razmakom."""
+    return " ".join(str(value).split())
+
+
 def send_email(to, subject, body):
-    message = {"to": to, "subject": subject, "body": body, "attempts": 0}
-    redis_client.lpush(QUEUE_KEY, json.dumps(message))
+    """Stavi imejl u red. Vraca False ako Redis ne radi; akcija koja ga salje ipak uspeva."""
+    message = {
+        "to": _one_line(to),
+        "subject": _one_line(subject),
+        "body": "" if body is None else str(body),
+        "attempts": 0,
+    }
+    try:
+        redis_client.lpush(QUEUE_KEY, json.dumps(message))
+        return True
+    except redis.RedisError:
+        current_app.logger.exception("Imejl za %s nije stavljen u red", message["to"])
+        return False
 
 
 def register_commands(app):

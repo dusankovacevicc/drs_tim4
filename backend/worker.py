@@ -46,8 +46,10 @@ def process_one(r, cfg=Config, timeout=5):
     raw = item[1]
     try:
         msg = json.loads(raw)
-        msg["to"], msg["subject"], msg["body"]
-    except (ValueError, KeyError, TypeError):
+        valid = isinstance(msg, dict) and all(isinstance(msg.get(k), str) for k in ("to", "subject", "body"))
+    except ValueError:
+        valid = False
+    if not valid:
         log.error("Neispravna poruka, prebacujem u %s: %r", FAILED_KEY, raw)
         r.lpush(FAILED_KEY, raw)
         return True
@@ -60,11 +62,15 @@ def process_one(r, cfg=Config, timeout=5):
         if msg["attempts"] < MAX_ATTEMPTS:
             log.warning("Slanje za %s nije uspelo (%s), pokusaj %d/%d",
                         msg["to"], e, msg["attempts"], MAX_ATTEMPTS)
+            # Pauza zadrzi i ostale imejlove (najvise 2 + 4 s), ali ne bombarduje SMTP server
             time.sleep(RETRY_SECONDS * msg["attempts"])
-            r.lpush(QUEUE_KEY, json.dumps(msg))  # na kraj reda, da ne blokira ostale
+            r.lpush(QUEUE_KEY, json.dumps(msg))  # na kraj reda, iza imejlova koji vec cekaju
         else:
             log.error("Odustajem od imejla za %s posle %d pokusaja: %s", msg["to"], MAX_ATTEMPTS, e)
             r.lpush(FAILED_KEY, json.dumps(msg))
+    except Exception:  # sve ostalo (npr. naslov sa novim redom): ponavljanje ne bi pomoglo
+        log.exception("Imejl za %s se ne moze poslati, prebacujem u %s", msg["to"], FAILED_KEY)
+        r.lpush(FAILED_KEY, raw)
     return True
 
 
