@@ -8,6 +8,8 @@ backend/    Flask Engine (app factory, blueprints, SQLAlchemy)
   app/
     models/     SQLAlchemy modeli
     config.py   podesavanja iz .env
+    emails.py   send_email(): stavlja imejl u red
+  worker.py   zaseban proces koji salje imejlove
   migrations/ istorija promena baze (Flask-Migrate)
 frontend/   React + Vite
   src/
@@ -15,7 +17,7 @@ frontend/   React + Vite
     context/    React context-i
     components/ zajednicke komponente
     pages/      stranice
-docker-compose.yml  MySQL + Redis + Engine + Client
+docker-compose.yml  MySQL + Redis + Engine + Client (+ email worker i Mailpit)
 ```
 
 ## Pokretanje
@@ -83,6 +85,17 @@ Zastita ruta: `@role_required()` iz `app/auth/decorators.py` = samo prijavljen,
 `@role_required(Role.ADMIN)` = samo admin. Uloga se cita iz baze, korisnik je posle u `g.current_user`.
 Token se na frontendu cuva u `localStorage` pod kljucem `accessToken` (`TOKEN_KEY` u `src/api/client.js`);
 axios ga sam dodaje u svaki zahtev.
+
+## Imejl
+Engine ne salje imejl sam, nego ga stavi u red u Redis-u, a salje ga zaseban proces `backend/worker.py`.
+```python
+from app.emails import send_email
+send_email(user.email, "Zahtev za autora je odobren", "Sada mozete da dodajete staze.")
+```
+- U Docker-u worker radi sam (servis `email-worker`), a svi poslati imejlovi se vide na http://localhost:8025 (Mailpit).
+- Lokalno: `docker compose up -d mysql redis mailpit`, pa u novom terminalu `pipenv run python worker.py`.
+- Proba: `pipenv run flask test-email ana@primer.rs`, pa pogledaj http://localhost:8025.
+- Imejlovi koji ni posle 3 pokusaja nisu poslati ostaju u Redis listi `email:failed`.
 
 ## Git pravila
 - `main` je uvek ispravan; niko ne pushuje direktno na njega.

@@ -38,6 +38,26 @@ services:
       redis:
         condition: service_started
 
+  email-worker:
+    build: ./backend   # isti kod kao Engine, samo pokrece worker.py umesto servera
+    command: ["python", "worker.py"]
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    depends_on:
+      - redis
+      - mailpit
+
+  mailpit:
+    image: axllent/mailpit   # lazni mail server za razvoj, ne salje nista napolje
+    ports:
+      - "8025:8025"   # poslati imejlovi u browseru: http://localhost:8025
+      - "1025:1025"   # SMTP, za worker pokrenut lokalno (van Docker-a)
+
   client:
     build:
       context: ./frontend
