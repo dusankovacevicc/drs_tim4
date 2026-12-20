@@ -15,7 +15,7 @@ frontend/   React + Vite
     context/    React context-i
     components/ zajednicke komponente
     pages/      stranice
-docker-compose.yml  MySQL + Redis + Engine
+docker-compose.yml  MySQL + Redis + Engine + Client
 ```
 
 ## Pokretanje
@@ -39,11 +39,12 @@ Pipenv uvek pokreci iz foldera `backend/`, inace pravi nov, prazan `Pipfile`.
 
 ## Pokretanje u Docker-u
 ```
-docker compose up -d --build         # MySQL + Redis + Engine, http://localhost:5000/api/health
+docker compose up -d --build         # sve 4 komponente, aplikacija je na http://localhost:5173
 docker compose logs -f engine        # ispis Engine-a
-docker compose stop engine           # ugasi ga pre nego sto pokrenes run.py (isti port 5000)
+docker compose stop engine client    # ugasi ih pre run.py i npm run dev (isti portovi 5000 i 5173)
 ```
 `--build` ponovo pravi image, treba posle svake izmene koda. Migracije se pokrecu same pri startu.
+Client u Docker-u je gotov build (nginx), bez automatskog osvezavanja; za rad na frontendu koristi `npm run dev`.
 
 ## Baza i migracije
 Tabele vise ne pravi aplikacija pri startu, nego migracije (folder `backend/migrations`, ide na git).
