@@ -5,7 +5,7 @@ import click
 from ..extensions import db
 from ..models import Gender, Role, User
 from . import auth_bp
-from .validators import EMAIL_RE
+from .validators import EMAIL_RE, password_error
 
 
 @auth_bp.cli.command("create-admin")
@@ -22,10 +22,14 @@ def create_admin(email, password, first_name, last_name):
     user = User.query.filter_by(email=email).first()
     if user:
         user.role = Role.ADMIN
-        click.echo(f"Postojeci korisnik {email} je sada ADMIN.")
+        click.echo(f"Postojeci korisnik {email} je sada ADMIN. Lozinka nije promenjena.")
     else:
-        if len(password) < 8:
-            raise click.ClickException("Lozinka mora imati bar 8 karaktera.")
+        err = password_error(password)
+        if err:
+            raise click.ClickException(err)
+        first_name, last_name = first_name.strip(), last_name.strip()
+        if not (0 < len(first_name) <= 50 and 0 < len(last_name) <= 50):
+            raise click.ClickException("Ime i prezime: od 1 do 50 karaktera.")
         user = User(
             first_name=first_name, last_name=last_name, email=email,
             birth_date=date(2000, 1, 1), gender=Gender.DRUGO,

@@ -1,19 +1,12 @@
-import re
 from datetime import date
 
-from ..auth.validators import EMAIL_RE
+from ..auth.validators import EMAIL_RE, password_error  
 from ..models import Gender
 
 PROFILE_FIELDS = ["firstName", "lastName", "email", "birthDate", "gender",
                   "country", "street", "streetNumber"]
 MAX_LEN = {"firstName": 50, "lastName": 50, "email": 120, "country": 60,
            "street": 100, "streetNumber": 10}
-
-
-def password_error(password):
-    if len(password) < 8 or not re.search(r"\d", password) or not re.search(r"[A-Za-z]", password):
-        return "Lozinka mora imati bar 8 karaktera, bar jedno slovo i bar jednu cifru."
-    return None
 
 
 def validate_profile(data):
@@ -74,4 +67,3 @@ def validate_profile(data):
         "new_password": new_password or None,
         "current_password": current_password or None,
     }
-

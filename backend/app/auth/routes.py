@@ -27,12 +27,12 @@ def register():
                        errors={"email": "Nalog sa ovim imejlom vec postoji."}), 409
 
     password = data.pop("password")
-    user = User(**data) 
+    user = User(**data)  # uloga je po defaultu PLANINAR
     user.set_password(password)
     db.session.add(user)
     try:
         db.session.commit()
-    except IntegrityError: 
+    except IntegrityError:  # dve istovremene registracije sa istim imejlom
         db.session.rollback()
         return jsonify(message="Neispravni podaci.",
                        errors={"email": "Nalog sa ovim imejlom vec postoji."}), 409
@@ -80,6 +80,6 @@ def logout():
 
 
 @auth_bp.get("/me")
-@role_required()  
+@role_required()  # 401 i za obrisan nalog, pa ga frontend odjavi kao za istekao token
 def me():
     return jsonify(user=g.current_user.to_dict()), 200

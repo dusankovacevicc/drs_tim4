@@ -28,3 +28,32 @@ button.danger { background: #c62828; border-color: #c62828; color: #fff; }
 /* Profil */
 .profile-head { display: flex; gap: 20px; align-items: center; }
 .profile-head h2 { margin: 0; }
+
+/* Navbar (Daniel) */
+.navbar { display: flex; align-items: center; gap: 24px; padding: 10px 24px; background: #fff; border-bottom: 1px solid #dde3dd; }
+.navbar .brand { font-weight: 700; text-decoration: none; color: #1b5e20; }
+.navbar nav { display: flex; gap: 16px; flex: 1; }
+.navbar a { text-decoration: none; color: #1d241d; font-size: 15px; }
+.navbar a.active { color: #2e6b3f; font-weight: 600; }
+.navbar-user { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+.navbar-profile { display: inline-flex; align-items: center; gap: 8px; }
+.badge { padding: 2px 8px; border-radius: 10px; font-size: 12px; background: #eceff1; font-weight: 400; }
+.badge-autor { background: #e3f2fd; color: #0d47a1; }
+.badge-admin { background: #fff3e0; color: #e65100; }
+.navbar .btn-link { background: none; border: 0; color: #2e6b3f; padding: 0; font-size: 14px; }
+.navbar .btn-small { padding: 6px 12px; border-radius: 6px; background: #2e6b3f; color: #fff; }
+
+/* Prijava i registracija (Daniel) */
+.info { background: #e8f5e9; color: #1b5e20; padding: 10px 12px; border-radius: 6px; font-size: 14px; }
+.auth-page { max-width: 420px; margin: 40px auto; background: #fff; padding: 28px; border-radius: 10px; border: 1px solid #dde3dd; }
+.auth-wide { max-width: 560px; }
+.auth-page h1 { margin-top: 0; }
+.auth-page form { display: flex; flex-direction: column; gap: 14px; }
+.auth-page label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; flex: 1; }
+.auth-page input, .auth-page select { padding: 9px 10px; font-size: 15px; }
+.auth-page button[type="submit"] { padding: 11px; font-size: 15px; }
+.auth-page .error { margin: 0; }
+.form-row { display: flex; gap: 12px; }
+.form-row-street label:last-child { flex: 0 0 110px; }
+@media (max-width: 560px) { .form-row { flex-direction: column; } .form-row-street label:last-child { flex: 1; } }
+

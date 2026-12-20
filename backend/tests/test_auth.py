@@ -184,3 +184,18 @@ def test_create_admin_unapredi_postojeceg(app, client):
     assert r.exit_code == 0, r.output
     user = User.query.filter_by(email="pera@test.com").one()
     assert user.role == Role.ADMIN and user.check_password(USER["password"])  # lozinka ostaje stara
+    assert "Lozinka nije promenjena" in r.output
+
+
+def test_create_admin_slaba_lozinka(app):
+    """Isto pravilo kao kod registracije: bar 8 karaktera, slovo i cifra."""
+    for weak in ("12345678", "abcdefgh", "Kratka1"):
+        r = app.test_cli_runner().invoke(args=["create-admin", "--email", "admin@test.com", "--password", weak])
+        assert r.exit_code != 0 and "bar jedno slovo i bar jednu cifru" in r.output
+    assert User.query.filter_by(email="admin@test.com").first() is None
+
+
+def test_create_admin_predugacko_ime(app):
+    r = app.test_cli_runner().invoke(args=["create-admin", "--email", "admin@test.com", "--password", "Admin1234",
+                                           "--first-name", "A" * 51])
+    assert r.exit_code != 0 and User.query.filter_by(email="admin@test.com").first() is None

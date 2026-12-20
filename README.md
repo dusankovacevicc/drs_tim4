@@ -73,6 +73,22 @@ Tabele vise ne pravi aplikacija pri startu, nego migracije (folder `backend/migr
 sliku u `backend/uploads/trails/` i vraca URL (`/api/uploads/trails/...`) koji se upisuje u bazu.
 Na frontendu: `<img src={mediaUrl(url)} />` (`src/api/client.js`). U Docker-u slike su u volume-u `uploads`.
 
+## Autentifikacija (API)
+| Metod | Putanja | Opis |
+|---|---|---|
+| POST | `/api/auth/register` | registracija, uloga PLANINAR |
+| POST | `/api/auth/login` | `accessToken` + `user`; 401 sa `attemptsLeft`, 429 sa `blockedSeconds` posle 3 promasaja |
+| POST | `/api/auth/logout` | token ide na crnu listu u Redis-u do svog isteka |
+| GET | `/api/auth/me` | trenutni korisnik (401 i ako je nalog obrisan) |
+
+Admin nalog: `pipenv run flask create-admin` (pita imejl i lozinku; postojeceg korisnika unapredi u admina).
+Javni prikaz korisnika (npr. profil autora): `user.to_public_dict()`, bez imejla, adrese i datuma rodjenja.
+
+Frontend: `const { user, setUser, logout, refreshUser } = useAuth()` iz `src/context/useAuth.js`.
+Rute u `App.jsx`: `<ProtectedRoute />` = samo prijavljeni, `<ProtectedRoute roles={["ADMIN"]} />` = samo admin.
+Kad Engine vrati 401 (istekao ili opozvan token, obrisan nalog), korisnik se sam odjavljuje i ide na prijavu.
+Redis kljucevi: `auth:fail:<email>`, `auth:block:<email>` (TTL 15 min), `auth:blacklist:<jti>` (TTL do isteka tokena).
+
 ## Profil (API)
 | Metod | Putanja | Opis |
 |---|---|---|
