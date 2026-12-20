@@ -1,0 +1,4 @@
+# Ovo ne ulazi u image
+node_modules/
+dist/
+.env
