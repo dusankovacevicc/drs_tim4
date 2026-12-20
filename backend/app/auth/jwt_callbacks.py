@@ -1,6 +1,18 @@
 from flask import jsonify
 
 from ..extensions import jwt
+from .service import is_blacklisted
+
+
+@jwt.token_in_blocklist_loader
+def check_blacklist(_header, payload):
+    """Odjavljen token (logout) se odbija dok ne istekne."""
+    return is_blacklisted(payload["jti"])
+
+
+@jwt.revoked_token_loader
+def revoked(_header, _payload):
+    return jsonify(message="Odjavljeni ste. Prijavite se ponovo."), 401
 
 
 @jwt.expired_token_loader

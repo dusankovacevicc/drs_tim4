@@ -42,11 +42,6 @@ def validate_registration(data):
     if gender and gender not in Gender.__members__:
         errors["gender"] = "Pol mora biti MUSKI, ZENSKI ili DRUGO."
 
-    for field, max_len in [("firstName", 50), ("lastName", 50), ("country", 60),
-                           ("street", 100), ("streetNumber", 10)]:
-        if len(str(data.get(field, "")).strip()) > max_len:
-            errors[field] = f"Najvise {max_len} karaktera."
-
     for field, max_len in [("email", 120), ("firstName", 50), ("lastName", 50), ("country", 60),
                            ("street", 100), ("streetNumber", 10)]:
         if len(str(data.get(field, "")).strip()) > max_len:

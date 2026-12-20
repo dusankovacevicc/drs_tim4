@@ -1,11 +1,18 @@
-from flask import jsonify, request
-from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_required
+from flask import g, jsonify, request
+from flask_jwt_extended import create_access_token, get_jwt, jwt_required
 from sqlalchemy.exc import IntegrityError
 
 from ..extensions import db
 from ..models import User
 from . import auth_bp
-from .service import block_seconds_left, register_failed_attempt, reset_failed_attempts
+from .decorators import role_required
+from .service import (
+    block_seconds_left,
+    blacklist_token,
+    minutes_rounded_up,
+    register_failed_attempt,
+    reset_failed_attempts,
+)
 from .validators import validate_registration
 
 
@@ -20,7 +27,7 @@ def register():
                        errors={"email": "Nalog sa ovim imejlom vec postoji."}), 409
 
     password = data.pop("password")
-    user = User(**data)  # uloga je po defaultu PLANINAR
+    user = User(**data) 
     user.set_password(password)
     db.session.add(user)
     try:
@@ -29,7 +36,6 @@ def register():
         db.session.rollback()
         return jsonify(message="Neispravni podaci.",
                        errors={"email": "Nalog sa ovim imejlom vec postoji."}), 409
-    return jsonify(user=user.to_dict()), 201
     return jsonify(user=user.to_dict()), 201
 
 
@@ -46,7 +52,7 @@ def login():
     left = block_seconds_left(email)
     if left:
         return jsonify(
-            message=f"Previse neuspesnih pokusaja. Pokusajte ponovo za {left // 60 + 1} min.",
+            message=f"Previse neuspesnih pokusaja. Pokusajte ponovo za {minutes_rounded_up(left)} min.",
             blockedSeconds=left,
         ), 429
 
@@ -55,22 +61,25 @@ def login():
         remaining, blocked = register_failed_attempt(email)
         if blocked:
             return jsonify(
-                message=f"Nalog je privremeno blokiran na {blocked // 60} min.",
+                message=f"Nalog je privremeno blokiran na {minutes_rounded_up(blocked)} min.",
                 blockedSeconds=blocked,
             ), 429
         return jsonify(message="Pogresan imejl ili lozinka.", attemptsLeft=remaining), 401
 
     reset_failed_attempts(email)
-    token = create_access_token(
-        identity=str(user.id),
-        additional_claims={"role": user.role.value},
-    )
+    token = create_access_token(identity=str(user.id))
     return jsonify(accessToken=token, user=user.to_dict()), 200
 
-@auth_bp.get("/me")
+
+@auth_bp.post("/logout")
 @jwt_required()
+def logout():
+    claims = get_jwt()
+    blacklist_token(claims["jti"], claims["exp"])
+    return jsonify(message="Uspesno ste se odjavili."), 200
+
+
+@auth_bp.get("/me")
+@role_required()  
 def me():
-    user = db.session.get(User, int(get_jwt_identity()))
-    if not user:  # nalog obrisan u medjuvremenu
-        return jsonify(message="Korisnik ne postoji."), 404
-    return jsonify(user=user.to_dict()), 200
+    return jsonify(user=g.current_user.to_dict()), 200
