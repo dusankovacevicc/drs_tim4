@@ -17,3 +17,6 @@ dist/
 .vscode/
 .idea/
 .DS_Store
+
+# Slike koje korisnici uploaduju
+backend/uploads/

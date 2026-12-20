@@ -18,7 +18,18 @@ def create_app(config_class=Config, redis_override=None):
     from .auth import auth_bp
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
 
+    from .users import users_bp
+    app.register_blueprint(users_bp, url_prefix="/api/users")
+
+    from .uploads import uploads_bp
+    app.register_blueprint(uploads_bp, url_prefix="/api/uploads")
+
     from .auth import jwt_callbacks  # noqa: F401
+
+    @app.errorhandler(413)
+    def too_large(_e):
+        mb = app.config["MAX_CONTENT_LENGTH"] // (1024 * 1024)
+        return jsonify(message=f"Fajl je prevelik (najvise {mb} MB)."), 413
 
     @app.get("/api/health")
     def health():

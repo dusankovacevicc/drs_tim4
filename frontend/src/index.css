@@ -1,3 +1,30 @@
 body { font-family: system-ui, sans-serif; margin: 0; background: #f5f7f5; }
 .page { max-width: 960px; margin: 0 auto; padding: 24px; }
 .error { color: #c62828; font-size: 13px; }
+
+/* Zajednicki elementi */
+.muted { color: #667; }
+.small { font-size: 12px; }
+.success { color: #2e7d32; font-size: 14px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.grow { flex: 1; }
+.card { background: #fff; border: 1px solid #dde3dd; border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+.card h2 { margin: 0 0 12px; font-size: 18px; }
+.card h3 { margin: 18px 0 8px; font-size: 15px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; margin-bottom: 8px; }
+.field > span:first-child { font-weight: 500; color: #333; }
+input, select, textarea { font: inherit; padding: 7px 9px; border: 1px solid #c5ccc5; border-radius: 6px; background: #fff; }
+input[aria-invalid="true"] { border-color: #c62828; }
+textarea { resize: vertical; }
+button { font: inherit; padding: 7px 14px; border: 1px solid #2e6b3f; border-radius: 6px; background: #2e6b3f; color: #fff; cursor: pointer; }
+button:disabled { opacity: .6; cursor: default; }
+button.secondary { background: #fff; color: #2e6b3f; }
+button.danger { background: #c62828; border-color: #c62828; color: #fff; }
+
+.avatar { border-radius: 50%; object-fit: cover; flex-shrink: 0; display: inline-block; }
+.avatar-initials { display: inline-flex; align-items: center; justify-content: center; background: #cfe3d3; color: #2e6b3f; font-weight: 600; }
+
+/* Profil */
+.profile-head { display: flex; gap: 20px; align-items: center; }
+.profile-head h2 { margin: 0; }
