@@ -1,6 +1,6 @@
-"""Interakcije korisnika sa stazom: ocene (kasnije i omiljene staze i komentari)."""
+"""Interakcije korisnika sa stazom: ocene i omiljene staze (kasnije i komentari)."""
 from flask import Blueprint
 
 interactions_bp = Blueprint("interactions", __name__)
 
-from . import ratings  # noqa: E402,F401
+from . import favorites, ratings  # noqa: E402,F401

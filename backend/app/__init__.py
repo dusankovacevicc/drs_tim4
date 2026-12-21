@@ -27,7 +27,7 @@ def create_app(config_class=Config, redis_override=None):
     from .trails import trails_bp
     app.register_blueprint(trails_bp, url_prefix="/api/trails")
 
-    from .interactions import interactions_bp  # ocene (i kasnije omiljene, komentari)
+    from .interactions import interactions_bp  # ocene, omiljene (i kasnije komentari)
     app.register_blueprint(interactions_bp, url_prefix="/api/trails")
 
     from .uploads import uploads_bp
