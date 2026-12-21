@@ -1,7 +1,9 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import ProtectedRoute, { GuestRoute } from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
+import AdminRequestsPage from "./pages/admin/AdminRequestsPage";
+import AdminUsersPage from "./pages/admin/AdminUsersPage";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import ProfilePage from "./pages/ProfilePage";
@@ -39,9 +41,11 @@ export default function App() {
             <Route path="/staze/:id/izmena" element={<TrailFormPage />} />
           </Route>
 
-          {/* Samo admin: ovde ide admin panel (lista korisnika, zahtevi za autora) */}
+          {/* Samo admin: zahtevi za ulogu autora i korisnici */}
           <Route element={<ProtectedRoute roles={["ADMIN"]} />}>
-            <Route path="/admin" element={<div className="page"><h1>Admin panel</h1></div>} />
+            <Route path="/admin" element={<Navigate to="/admin/zahtevi" replace />} />
+            <Route path="/admin/zahtevi" element={<AdminRequestsPage />} />
+            <Route path="/admin/korisnici" element={<AdminUsersPage />} />
           </Route>
 
           <Route path="*" element={<div className="page"><h2>Stranica ne postoji</h2></div>} />

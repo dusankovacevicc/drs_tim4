@@ -21,6 +21,9 @@ def create_app(config_class=Config, redis_override=None):
     from .users import users_bp
     app.register_blueprint(users_bp, url_prefix="/api/users")
 
+    from .admin import admin_bp
+    app.register_blueprint(admin_bp, url_prefix="/api/admin")
+
     from .trails import trails_bp
     app.register_blueprint(trails_bp, url_prefix="/api/trails")
 
