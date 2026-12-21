@@ -1,9 +1,15 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { errorMessage } from "../api/client";
-import { deleteProfileImage, updateProfile, uploadProfileImage } from "../api/users";
+import {
+  deleteProfileImage,
+  getMyRoleRequest,
+  sendRoleRequest,
+  updateProfile,
+  uploadProfileImage,
+} from "../api/users";
 import Avatar from "../components/Avatar";
 import { useAuth } from "../context/useAuth";
-import { formatDate, ROLE_LABELS } from "../utils/format";
+import { formatDate, formatDateTime, ROLE_LABELS } from "../utils/format";
 import { GENDERS, imageError, validateProfile } from "../utils/validation";
 
 const EMPTY_PASSWORDS = { currentPassword: "", newPassword: "", confirmPassword: "" };
@@ -42,6 +48,7 @@ export default function ProfilePage() {
       <h1>Moj profil</h1>
       <ProfileImage user={user} onChange={setUser} />
       <ProfileForm user={user} onSaved={setUser} />
+      <AuthorRequest user={user} />
     </div>
   );
 }
@@ -174,5 +181,76 @@ function ProfileForm({ user, onSaved }) {
         {status.text && <span className={status.type === "ok" ? "success" : "error"}>{status.text}</span>}
       </div>
     </form>
+  );
+}
+
+const STATUS_LABELS = { PENDING: "na čekanju", APPROVED: "odobren", REJECTED: "odbijen" };
+
+function AuthorRequest({ user }) {
+  const [request, setRequest] = useState(undefined); // undefined = ucitava se, null = nema zahteva
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    getMyRoleRequest().then(setRequest).catch(() => setRequest(null));
+  }, []);
+
+  if (user.role === "ADMIN") return null;
+
+  if (user.role === "AUTOR") {
+    return (
+      <section className="card">
+        <h2>Uloga autora</h2>
+        <p className="success">Verifikovani ste kao autor i možete da objavljujete staze.</p>
+      </section>
+    );
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (message.length > 500) return setError("Najviše 500 karaktera.");
+    setError("");
+    setSending(true);
+    try {
+      setRequest(await sendRoleRequest(message.trim()));
+      setMessage("");
+    } catch (ex) {
+      setError(ex?.response?.data?.errors?.message || errorMessage(ex, "Zahtev nije poslat."));
+    } finally {
+      setSending(false);
+    }
+  }
+
+  const canSend = request !== undefined && request?.status !== "PENDING";
+  return (
+    <section className="card">
+      <h2>Postani autor</h2>
+      <p className="muted">Autori mogu da objavljuju nove planinarske staze. Zahtev odobrava administrator.</p>
+
+      {request && (
+        <div className={`notice notice-${request.status.toLowerCase()}`}>
+          Vaš zahtev od {formatDateTime(request.createdAt)} je <strong>{STATUS_LABELS[request.status]}</strong>.
+          {request.status === "REJECTED" && request.rejectionReason && (
+            <div>Razlog: {request.rejectionReason}</div>
+          )}
+        </div>
+      )}
+
+      {canSend && (
+        <form onSubmit={handleSubmit} noValidate>
+          <label className="field">
+            <span>Poruka administratoru (opciono)</span>
+            <textarea rows={3} maxLength={500} value={message} onChange={(e) => setMessage(e.target.value)}
+                      placeholder="Npr. iskustvo, planinarsko društvo, staze koje želite da objavite..." />
+            <span className="muted small">{message.length}/500</span>
+          </label>
+          <button type="submit" disabled={sending}>
+            {request?.status === "REJECTED" ? "Pošalji novi zahtev" : "Pošalji zahtev"}
+          </button>
+          {error && <p className="error">{error}</p>}
+        </form>
+      )}
+    </section>
   );
 }
