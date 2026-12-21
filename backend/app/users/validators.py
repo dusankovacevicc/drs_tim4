@@ -67,3 +67,11 @@ def validate_profile(data):
         "new_password": new_password or None,
         "current_password": current_password or None,
     }
+
+
+def validate_role_request(data):
+    data = data if isinstance(data, dict) else {}
+    message = "" if data.get("message") is None else str(data["message"]).strip()
+    if len(message) > 500:
+        return {"message": "Najvise 500 karaktera."}, None
+    return {}, message or None

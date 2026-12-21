@@ -3,10 +3,10 @@ from sqlalchemy.exc import IntegrityError
 
 from ..auth.decorators import role_required
 from ..extensions import db
-from ..models import User
+from ..models import Role, RoleRequest, RoleRequestStatus, User
 from ..uploads import UploadError, delete_image, save_image
 from . import users_bp
-from .validators import validate_profile
+from .validators import validate_profile, validate_role_request
 
 
 @users_bp.put("/me")
@@ -66,3 +66,34 @@ def delete_profile_image():
     delete_image(old)
     return jsonify(user=user.to_dict()), 200
 
+
+def _latest_request(user_id):
+    return (RoleRequest.query.filter_by(user_id=user_id)
+            .order_by(RoleRequest.created_at.desc(), RoleRequest.id.desc()).first())
+
+
+@users_bp.get("/me/role-request")
+@role_required()
+def my_role_request():
+    req = _latest_request(g.current_user.id)
+    return jsonify(request=req.to_dict() if req else None), 200
+
+
+@users_bp.post("/me/role-request")
+@role_required(Role.PLANINAR)
+def create_role_request():
+    user = g.current_user
+    errors, message = validate_role_request(request.get_json(silent=True))
+    if errors:
+        return jsonify(message="Neispravni podaci.", errors=errors), 400
+
+    # Zakljucava red korisnika do commit-a: dva istovremena zahteva ne mogu oba da produ proveru
+    db.session.query(User).filter_by(id=user.id).with_for_update().one()
+    pending = RoleRequest.query.filter_by(user_id=user.id, status=RoleRequestStatus.PENDING).first()
+    if pending:
+        return jsonify(message="Vec imate zahtev koji ceka odluku."), 409
+
+    req = RoleRequest(user_id=user.id, message=message)
+    db.session.add(req)
+    db.session.commit()
+    return jsonify(request=req.to_dict()), 201
