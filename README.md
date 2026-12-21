@@ -97,7 +97,7 @@ send_email(user.email, "Zahtev za autora je odobren", "Sada mozete da dodajete s
 - Proba: `pipenv run flask test-email ana@primer.rs`, pa pogledaj http://localhost:8025.
 - Imejlovi koji nisu poslati (ni posle 3 pokusaja, ili su neispravni) ostaju u Redis listi `email:failed`.
 - Pravi SMTP u Docker-u: napravi `.env` pored `docker-compose.yml` (ne ide na git) sa
-  `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_TLS=1`, `SMTP_USER=...`, `SMTP_PASSWORD=...` (app password).
+  `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_TLS=1`, `SMTP_USER=...`, `SMTP_PASSWORD=...` (app password) i po zelji `SMTP_FROM=Ime <adresa>`.
 
 ## Git pravila
 - `main` je uvek ispravan; niko ne pushuje direktno na njega.

@@ -102,6 +102,8 @@ def test_neispravna_poruka_ne_rusi_worker(r):
     {"to": "ana@test.com", "subject": "Naslov", "body": None},
     {"to": "ana@test.com", "subject": 5, "body": "Tekst"},
     ["nije", "recnik"],
+    {"to": "ana@test.com", "subject": "Naslov", "body": "Tekst", "attempts": "x"},
+    {"to": "ana@test.com", "subject": "Naslov", "body": "Tekst", "attempts": -1},
 ])
 def test_poruka_koja_se_ne_moze_poslati_ide_u_failed(r, bad):
     r.lpush(QUEUE_KEY, json.dumps(bad))

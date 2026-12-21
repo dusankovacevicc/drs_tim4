@@ -38,6 +38,14 @@ def send(msg, cfg=Config):
         smtp.send_message(email)
 
 
+def _is_valid(msg):
+    attempts = msg.get("attempts", 0)
+    return (
+        all(isinstance(msg.get(k), str) for k in ("to", "subject", "body"))
+        and isinstance(attempts, int) and not isinstance(attempts, bool) and attempts >= 0
+    )
+
+
 def process_one(r, cfg=Config, timeout=5):
     """Uzme jednu poruku iz reda i posalje je. Vraca False ako je red bio prazan."""
     item = r.brpop(QUEUE_KEY, timeout=timeout)  # ceka najvise `timeout` sekundi
@@ -46,7 +54,7 @@ def process_one(r, cfg=Config, timeout=5):
     raw = item[1]
     try:
         msg = json.loads(raw)
-        valid = isinstance(msg, dict) and all(isinstance(msg.get(k), str) for k in ("to", "subject", "body"))
+        valid = isinstance(msg, dict) and _is_valid(msg)
     except ValueError:
         valid = False
     if not valid:

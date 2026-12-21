@@ -53,6 +53,7 @@ services:
       SMTP_TLS: ${SMTP_TLS:-0}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: "${SMTP_FROM:-Planinarske staze <noreply@staze.local>}"
     depends_on:
       - redis
       - mailpit
