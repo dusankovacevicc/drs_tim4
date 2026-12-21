@@ -87,3 +87,9 @@ a.button.secondary, label.button.secondary { background: #fff; color: #2e6b3f; }
 .steps-editor li > textarea { width: 100%; box-sizing: border-box; }
 .step-actions { display: flex; gap: 4px; margin-top: 4px; }
 .step-actions button { padding: 2px 10px; }
+
+/* Zahtev za ulogu autora */
+.notice { padding: 10px 12px; border-radius: 6px; margin: 10px 0; font-size: 14px; }
+.notice-pending { background: #fff4d6; }
+.notice-approved { background: #dff1e2; }
+.notice-rejected { background: #fde4e4; }

@@ -11,3 +11,8 @@ export function uploadProfileImage(file) {
 }
 
 export const deleteProfileImage = () => api.delete("/users/me/image").then((r) => r.data.user);
+
+export const getMyRoleRequest = () => api.get("/users/me/role-request").then((r) => r.data.request);
+
+export const sendRoleRequest = (message) =>
+  api.post("/users/me/role-request", { message }).then((r) => r.data.request);

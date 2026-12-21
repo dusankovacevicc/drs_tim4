@@ -96,6 +96,8 @@ Redis kljucevi: `auth:fail:<email>`, `auth:block:<email>` (TTL 15 min), `auth:bl
 |---|---|---|
 | PUT | `/api/users/me` | izmena profila; lozinka opciono (`currentPassword` + `newPassword`) |
 | POST/DELETE | `/api/users/me/image` | upload (`multipart`, polje `image`) / brisanje profilne slike |
+| GET | `/api/users/me/role-request` | poslednji zahtev za ulogu autora (ili `null`) |
+| POST | `/api/users/me/role-request` | planinar salje zahtev za autora (`message` opciono) |
 
 Zastita ruta: `@role_required()` iz `app/auth/decorators.py` = samo prijavljen,
 `@role_required(Role.ADMIN)` = samo admin. Uloga se cita iz baze, korisnik je posle u `g.current_user`.
