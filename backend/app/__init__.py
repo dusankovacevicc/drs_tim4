@@ -26,6 +26,9 @@ def create_app(config_class=Config, redis_override=None):
 
     from .auth import jwt_callbacks  # noqa: F401
 
+    from .emails import register_commands
+    register_commands(app)
+
     @app.errorhandler(413)
     def too_large(_e):
         mb = app.config["MAX_CONTENT_LENGTH"] // (1024 * 1024)
