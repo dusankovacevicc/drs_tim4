@@ -3,7 +3,7 @@
 Ocene staza (1-5), jedna po korisniku i stazi.
 
 Revision ID: 038509aab52f
-Revises: b8054bd7a271
+Revises: ba471c9f21e2
 Create Date: 2026-12-21 13:49:51.787971
 
 """
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = '038509aab52f'
-down_revision = 'b8054bd7a271'
+down_revision = 'ba471c9f21e2'
 branch_labels = None
 depends_on = None
 
