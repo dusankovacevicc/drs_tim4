@@ -57,3 +57,33 @@ button.danger { background: #c62828; border-color: #c62828; color: #fff; }
 .form-row-street label:last-child { flex: 0 0 110px; }
 @media (max-width: 560px) { .form-row { flex-direction: column; } .form-row-street label:last-child { flex: 1; } }
 
+/* Staze */
+a.button, label.button { display: inline-block; font-size: 15px; padding: 7px 14px; border: 1px solid #2e6b3f; border-radius: 6px; background: #2e6b3f; color: #fff; text-decoration: none; cursor: pointer; }
+a.button.secondary, label.button.secondary { background: #fff; color: #2e6b3f; }
+.trail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.trail-card { display: flex; flex-direction: column; background: #fff; border: 1px solid #dde3dd; border-radius: 10px; overflow: hidden; color: inherit; text-decoration: none; }
+.trail-card:hover { border-color: #2e6b3f; }
+.trail-card img, .trail-card-placeholder { width: 100%; height: 150px; object-fit: cover; }
+.trail-card-placeholder { display: flex; align-items: center; justify-content: center; background: #e3eee5; font-size: 48px; }
+.trail-card-body { padding: 10px 14px; }
+.trail-card-body h3 { margin: 0 0 4px; font-size: 16px; }
+.trail-card-body p { margin: 4px 0; }
+.badge.diff-laka { font-weight: 600; background: #dff0e2; color: #2e6b3f; }
+.badge.diff-srednja { font-weight: 600; background: #fff1d6; color: #8a5a00; }
+.badge.diff-zahtevna { font-weight: 600; background: #fde2e2; color: #a12020; }
+.tag { background: #eef3ee; border-radius: 12px; padding: 3px 10px; font-size: 13px; }
+.pager { justify-content: center; }
+.trail-hero h1 { margin: 8px 0 4px; }
+.trail-image { width: 100%; max-height: 380px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 16px; margin: 0; }
+.facts dd { margin: 2px 0 0; font-weight: 500; }
+.steps li { margin-bottom: 8px; }
+.pre-line { white-space: pre-line; }
+.checkbox { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.row.tight { margin: 0; gap: 6px; flex-wrap: nowrap; }
+.row.tight input { width: 70px; }
+.steps-editor { padding-left: 20px; margin: 4px 0 8px; }
+.steps-editor li { margin-bottom: 8px; }
+.steps-editor li > textarea { width: 100%; box-sizing: border-box; }
+.step-actions { display: flex; gap: 4px; margin-top: 4px; }
+.step-actions button { padding: 2px 10px; }

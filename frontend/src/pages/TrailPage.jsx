@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { errorMessage, mediaUrl } from "../api/client";
 import { deleteTrail, getTrail } from "../api/trails";
 import Avatar from "../components/Avatar";
-import useCurrentUser from "../hooks/useCurrentUser";
+import { useAuth } from "../context/useAuth";
 import { formatDate } from "../utils/format";
 import {
   DEPARTURE_TIMES, DIFFICULTIES, FLAGS, formatDuration, labelOf, SEASONS, TRAIL_TYPES,
@@ -12,7 +12,7 @@ import {
 export default function TrailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useCurrentUser();
+  const { user } = useAuth();
   // Rezultat ucitavanja pamti i id, da posle prelaska na drugu stazu ne prikaze staru
   const [loaded, setLoaded] = useState({ id: null, trail: null, error: "" });
   const [confirming, setConfirming] = useState(false);

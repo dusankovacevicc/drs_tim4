@@ -11,7 +11,8 @@ export default function Navbar() {
       <Link to="/" className="brand">⛰ Planinarske staze</Link>
       <nav>
         <NavLink to="/" end>Početna</NavLink>
-        {/* Ostali dodaju svoje linkove ovde, npr. Staze (Dušan) */}
+        <NavLink to="/staze">Staze</NavLink>
+        {/* Ostali dodaju svoje linkove ovde */}
         {user?.role === "ADMIN" && <NavLink to="/admin">Admin</NavLink>}
       </nav>
       <div className="navbar-user">

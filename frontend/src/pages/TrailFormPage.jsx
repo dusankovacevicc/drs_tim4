@@ -4,7 +4,7 @@ import { errorMessage, mediaUrl } from "../api/client";
 import {
   createTrail, deleteTrailImage, getTrail, listMountains, updateTrail, uploadTrailImage,
 } from "../api/trails";
-import useCurrentUser from "../hooks/useCurrentUser";
+import { useAuth } from "../context/useAuth";
 import { DEPARTURE_TIMES, DIFFICULTIES, FLAGS, SEASONS, TRAIL_TYPES } from "../utils/trailOptions";
 import { MAX_STEPS, toNumber, validateTrail } from "../utils/trailValidation";
 import { imageError } from "../utils/validation";
@@ -49,7 +49,7 @@ export default function TrailFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
-  const { user, loading: userLoading } = useCurrentUser();
+  const { user } = useAuth(); // ProtectedRoute vec pusta samo prijavljenog AUTOR-a
 
   const [form, setForm] = useState(EMPTY);
   const [original, setOriginal] = useState(null);
@@ -78,12 +78,8 @@ export default function TrailFormPage() {
     listMountains().then(setMountains).catch(() => setMountains([]));
   }, []);
 
-  if (userLoading || (isEdit && !original && !loadError)) return <div className="page"><p>Učitavanje...</p></div>;
+  if (isEdit && !original && !loadError) return <div className="page"><p>Učitavanje...</p></div>;
   if (loadError) return <div className="page"><p className="error">{loadError}</p></div>;
-  if (!user) return <div className="page"><p className="error">Morate biti prijavljeni.</p></div>;
-  if (!isEdit && user.role !== "AUTOR") {
-    return <div className="page"><p className="error">Samo korisnici sa ulogom autora mogu da objave stazu.</p></div>;
-  }
   if (isEdit && original.author.id !== user.id) {
     return <div className="page"><p className="error">Samo autor staze može da je menja.</p></div>;
   }
