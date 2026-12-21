@@ -130,3 +130,36 @@ def test_slika_staze(client):
     url3 = upload(token).json["trail"]["imageUrl"]
     client.delete(f"/api/trails/{trail_id}", headers=auth(token))
     assert client.get(url3).status_code == 404
+
+
+def test_masiv_bez_obzira_na_velika_mala_slova(client):
+    _, token = make_user(client, "autor@test.com", role="AUTOR")
+    create(client, token, mountain="Kopaonik")
+    druga = create(client, token, name="Druga staza", mountain="  kopaonik ").json["trail"]
+    assert druga["mountain"] == "Kopaonik"  # uzima postojeci naziv
+    create(client, token, name="Treca staza", mountain="Stara   planina")
+
+    assert client.get("/api/trails/mountains").json["mountains"] == ["Kopaonik", "Stara planina"]
+    assert client.get("/api/trails?mountain=KOPAONIK").json["total"] == 2
+
+    # autor jedine staze sme da promeni pisanje svog masiva
+    r = client.put(f"/api/trails/{druga['id']}", json={**TRAIL, "mountain": "KOPAONIK"}, headers=auth(token))
+    assert r.json["trail"]["mountain"] == "Kopaonik"  # druga staza vec koristi "Kopaonik"
+
+
+def test_pretraga_procenat_i_donja_crta_nisu_dzokeri(client):
+    _, token = make_user(client, "autor@test.com", role="AUTOR")
+    create(client, token, name="Staza 100% lepa")
+    create(client, token, name="Staza 1000 lepa")
+    create(client, token, name="Staza_sa_crtom")
+    create(client, token, name="Staza sa crtom")
+
+    assert client.get("/api/trails", query_string={"q": "100%"}).json["total"] == 1
+    assert client.get("/api/trails", query_string={"q": "_sa_"}).json["total"] == 1
+    assert client.get("/api/trails", query_string={"q": "%"}).json["total"] == 1
+
+
+def test_vreme_je_utc_sa_z(client):
+    _, token = make_user(client, "autor@test.com", role="AUTOR")
+    trail = create(client, token).json["trail"]
+    assert trail["createdAt"].endswith("Z") and trail["updatedAt"].endswith("Z")

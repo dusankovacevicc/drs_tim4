@@ -1,4 +1,5 @@
 from flask import g, jsonify, request
+from sqlalchemy import func
 
 from ..auth.decorators import role_required
 from ..extensions import db
@@ -28,8 +29,27 @@ def _get_own_trail(trail_id):
     return trail, None
 
 
+def _like_pattern(text):
+    """"%tekst%" za ILIKE; korisnikovi % i _ se traze doslovno, nisu dzokeri."""
+    escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
+def _canonical_mountain(name, exclude_id=None):
+    """Ako masiv vec postoji (bez obzira na velika/mala slova), koristi postojeci naziv.
+
+    Tako "kopaonik" i "Kopaonik" ne postaju dva masiva u filteru.
+    """
+    query = db.session.query(Trail.mountain).filter(func.lower(Trail.mountain) == name.lower())
+    if exclude_id is not None:
+        query = query.filter(Trail.id != exclude_id)
+    existing = query.order_by(Trail.id).first()
+    return existing[0] if existing else name
+
+
 def _apply(trail, data):
     steps = data.pop("steps")
+    data["mountain"] = _canonical_mountain(data["mountain"], exclude_id=trail.id)
     for column, value in data.items():
         setattr(trail, column, value)
     trail.steps = [TrailStep(position=i, description=text) for i, text in enumerate(steps, start=1)]
@@ -49,10 +69,10 @@ def list_trails():
 
     q = request.args.get("q", "").strip()
     if q:
-        query = query.filter(Trail.name.ilike(f"%{q}%"))
+        query = query.filter(Trail.name.ilike(_like_pattern(q), escape="\\"))
     mountain = request.args.get("mountain", "").strip()
     if mountain:
-        query = query.filter(Trail.mountain == mountain)
+        query = query.filter(func.lower(Trail.mountain) == mountain.lower())
     difficulty = request.args.get("difficulty", "").strip().upper()
     if difficulty in Difficulty.__members__:
         query = query.filter(Trail.difficulty == Difficulty[difficulty])

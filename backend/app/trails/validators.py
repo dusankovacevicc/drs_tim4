@@ -50,6 +50,8 @@ def validate_trail(data):
 
     for field, (min_len, max_len) in TEXT_FIELDS.items():
         value = "" if data.get(field) is None else str(data[field]).strip()
+        if field != "equipment":
+            value = " ".join(value.split())  # "Stara   planina" -> "Stara planina"
         if not value:
             errors[field] = "Polje je obavezno."
         elif len(value) < min_len:

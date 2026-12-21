@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { errorMessage, mediaUrl } from "../api/client";
-import { createTrail, deleteTrailImage, getTrail, updateTrail, uploadTrailImage } from "../api/trails";
+import {
+  createTrail, deleteTrailImage, getTrail, listMountains, updateTrail, uploadTrailImage,
+} from "../api/trails";
 import useCurrentUser from "../hooks/useCurrentUser";
 import { DEPARTURE_TIMES, DIFFICULTIES, FLAGS, SEASONS, TRAIL_TYPES } from "../utils/trailOptions";
 import { MAX_STEPS, toNumber, validateTrail } from "../utils/trailValidation";
@@ -69,6 +71,12 @@ export default function TrailFormPage() {
   }, [id, isEdit]);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
+  // Postojeci masivi kao predlozi, da se isti masiv ne upisuje na vise nacina
+  const [mountains, setMountains] = useState([]);
+  useEffect(() => {
+    listMountains().then(setMountains).catch(() => setMountains([]));
+  }, []);
 
   if (userLoading || (isEdit && !original && !loadError)) return <div className="page"><p>Učitavanje...</p></div>;
   if (loadError) return <div className="page"><p className="error">{loadError}</p></div>;
@@ -154,7 +162,11 @@ export default function TrailFormPage() {
           <Field label="Naziv staze" name="name" maxLength={150}
                  placeholder="Stara planina – uspon na Midžor sa Babinog zuba" {...field} />
           <div className="grid">
-            <Field label="Planinski masiv" name="mountain" maxLength={80} placeholder="Kopaonik" {...field} />
+            <Field label="Planinski masiv" name="mountain" maxLength={80} placeholder="Kopaonik"
+                   list="mountain-options" autoComplete="off" {...field} />
+            <datalist id="mountain-options">
+              {mountains.map((m) => <option key={m} value={m} />)}
+            </datalist>
             <Select label="Tip staze" name="trailType" options={TRAIL_TYPES} {...field} />
             <Select label="Težina" name="difficulty" options={DIFFICULTIES} {...field} />
           </div>

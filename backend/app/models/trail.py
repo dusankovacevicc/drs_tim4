@@ -1,7 +1,17 @@
 import enum
-from datetime import datetime
+from datetime import datetime, timezone
 
 from ..extensions import db
+
+
+def _utc_now():
+    """Trenutno UTC vreme, bez zone (kolone su DateTime bez zone; datetime.utcnow je zastareo)."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _iso_utc(value):
+    """"2026-12-21T11:20:45Z": sa "Z" browser zna da je UTC i prikaze lokalno vreme."""
+    return value.isoformat(timespec="seconds") + "Z"
 
 
 class TrailType(str, enum.Enum):
@@ -66,8 +76,8 @@ class Trail(db.Model):
     kid_friendly = db.Column(db.Boolean, nullable=False, default=False)
     pets_allowed = db.Column(db.Boolean, nullable=False, default=False)
 
-    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, nullable=False, default=_utc_now)
+    updated_at = db.Column(db.DateTime, nullable=False, default=_utc_now, onupdate=_utc_now)
 
     author = db.relationship("User", lazy="joined")
     # Opis rute po deonicama, redom
@@ -88,7 +98,7 @@ class Trail(db.Model):
             "durationMinutes": self.duration_minutes,
             "imageUrl": self.image_url,
             "author": self._author_dict(),
-            "createdAt": self.created_at.isoformat(),
+            "createdAt": _iso_utc(self.created_at),
         }
 
     def to_dict(self):
@@ -108,7 +118,7 @@ class Trail(db.Model):
             "hasMountainHut": self.has_mountain_hut,
             "kidFriendly": self.kid_friendly,
             "petsAllowed": self.pets_allowed,
-            "updatedAt": self.updated_at.isoformat(),
+            "updatedAt": _iso_utc(self.updated_at),
         }
 
     def _author_dict(self):
