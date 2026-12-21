@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { errorMessage } from "../api/client";
-import { deleteProfileImage, getMe, updateProfile, uploadProfileImage } from "../api/users";
+import { deleteProfileImage, updateProfile, uploadProfileImage } from "../api/users";
 import Avatar from "../components/Avatar";
+import { useAuth } from "../context/useAuth";
 import { formatDate, ROLE_LABELS } from "../utils/format";
 import { GENDERS, imageError, validateProfile } from "../utils/validation";
 
@@ -33,18 +34,8 @@ function Field({ label, name, form, errors, onChange, type = "text", ...rest }) 
 }
 
 export default function ProfilePage() {
-  // TODO (kad Daniel doda AuthContext): user/setUser uzeti iz useAuth(), da se i navbar osvezi
-  const [user, setUser] = useState(null);
-  const [loadError, setLoadError] = useState("");
-
-  useEffect(() => {
-    getMe()
-      .then(setUser)
-      .catch((err) => setLoadError(errorMessage(err, "Profil nije moguće učitati.")));
-  }, []);
-
-  if (loadError) return <div className="page"><p className="error">{loadError}</p></div>;
-  if (!user) return <div className="page"><p>Učitavanje...</p></div>;
+  // Korisnik iz AuthContext-a: posle izmene se osvezi i navbar. Ruta je zasticena (ProtectedRoute).
+  const { user, setUser } = useAuth();
 
   return (
     <div className="page">

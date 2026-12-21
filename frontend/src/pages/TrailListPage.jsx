@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { errorMessage, mediaUrl } from "../api/client";
 import { listMountains, listTrails } from "../api/trails";
-import useCurrentUser from "../hooks/useCurrentUser";
+import { useAuth } from "../context/useAuth";
 import { DIFFICULTIES, formatDuration, labelOf, TRAIL_TYPES } from "../utils/trailOptions";
 
 const PER_PAGE = 12;
 const FILTERS = ["q", "mountain", "difficulty", "trailType"];
 
 export default function TrailListPage() {
-  const { user } = useCurrentUser();
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
