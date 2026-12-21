@@ -1,5 +1,5 @@
-// Ista pravila kao na serveru (backend/app/users/validators.py)
-const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+// Ista pravila kao na serveru (backend/app/auth/validators.py i backend/app/users/validators.py)
+export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const MAX_LEN = { firstName: 50, lastName: 50, email: 120, country: 60, street: 100, streetNumber: 10 };
 
 export const GENDERS = [
@@ -45,4 +45,25 @@ export function imageError(file) {
   if (!IMAGE_TYPES.includes(file.type)) return "Dozvoljene su samo slike (JPG, PNG, GIF, WEBP).";
   if (file.size > MAX_IMAGE_MB * 1024 * 1024) return `Slika može imati najviše ${MAX_IMAGE_MB} MB.`;
   return null;
+}
+
+// Registracija: ista polja kao profil + lozinka i potvrda
+export function validateRegister(form) {
+  const errors = validateProfile({ ...form, newPassword: "" });
+  if (!form.password) errors.password = "Polje je obavezno.";
+  else {
+    const err = passwordError(form.password);
+    if (err) errors.password = err;
+  }
+  if (!form.confirmPassword) errors.confirmPassword = "Polje je obavezno.";
+  else if (form.password && form.password !== form.confirmPassword) errors.confirmPassword = "Lozinke se ne poklapaju.";
+  return errors;
+}
+
+export function validateLogin(form) {
+  const errors = {};
+  if (!form.email.trim()) errors.email = "Unesite imejl.";
+  else if (!EMAIL_RE.test(form.email.trim())) errors.email = "Neispravan format imejla.";
+  if (!form.password) errors.password = "Unesite lozinku.";
+  return errors;
 }

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import api from "../api/client";
+import { useAuth } from "../context/useAuth";
 
 export default function Home() {
+  const { user } = useAuth();
   const [status, setStatus] = useState("provera...");
 
   useEffect(() => {
@@ -12,8 +14,8 @@ export default function Home() {
 
   return (
     <div className="page">
-      <h1>Planinarske staze</h1>
-      <p>Status Engine-a: {status}</p>
+      <h1>{user ? `Zdravo, ${user.firstName}!` : "Planinarske staze"}</h1>
+      <p className="muted">Status Engine-a: {status}</p>
     </div>
   );
 }

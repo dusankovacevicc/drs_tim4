@@ -1,5 +1,5 @@
 import enum
-from datetime import datetime
+from datetime import datetime, timezone
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -18,6 +18,16 @@ class Gender(str, enum.Enum):
     DRUGO = "DRUGO"
 
 
+def _utcnow():
+    # MySQL DATETIME ne cuva zonu, zato upisujemo UTC bez tzinfo
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _iso_utc(value):
+    # "Z" na kraju kaze browseru da je vreme u UTC-u
+    return value.isoformat(timespec="seconds") + "Z"
+
+
 class User(db.Model):
     __tablename__ = "users"
 
@@ -33,7 +43,7 @@ class User(db.Model):
     street_number = db.Column(db.String(10), nullable=False)
     role = db.Column(db.Enum(Role), nullable=False, default=Role.PLANINAR)
     profile_image_url = db.Column(db.String(500))  # Igor puni kroz upload slike
-    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, nullable=False, default=_utcnow)
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -54,5 +64,16 @@ class User(db.Model):
             "streetNumber": self.street_number,
             "role": self.role.value,
             "profileImageUrl": self.profile_image_url,
-            "createdAt": self.created_at.isoformat(),
+            "createdAt": _iso_utc(self.created_at),
+        }
+
+    def to_public_dict(self):
+        """Za javni profil autora: bez imejla, adrese i datuma rodjenja."""
+        return {
+            "id": self.id,
+            "firstName": self.first_name,
+            "lastName": self.last_name,
+            "role": self.role.value,
+            "profileImageUrl": self.profile_image_url,
+            "createdAt": _iso_utc(self.created_at),
         }
