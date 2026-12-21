@@ -4,6 +4,16 @@ from datetime import date
 from ..models import Gender
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+PASSWORD_RULE = "Lozinka mora imati bar 8 karaktera, bar jedno slovo i bar jednu cifru."
+
+
+def password_error(password):
+    """Jedno pravilo za lozinku: registracija, izmena profila i flask create-admin."""
+    if len(password) < 8 or not re.search(r"\d", password) or not re.search(r"[A-Za-z]", password):
+        return PASSWORD_RULE
+    return None
+
+
 REQUIRED = ["firstName", "lastName", "email", "password", "birthDate",
             "gender", "country", "street", "streetNumber"]
 
@@ -23,9 +33,8 @@ def validate_registration(data):
         errors["email"] = "Neispravan format imejla."
 
     password = str(data.get("password", ""))
-    if password and (len(password) < 8 or not re.search(r"\d", password)
-                     or not re.search(r"[A-Za-z]", password)):
-        errors["password"] = "Lozinka mora imati bar 8 karaktera, bar jedno slovo i bar jednu cifru."
+    if password and password_error(password):
+        errors["password"] = password_error(password)
 
     birth = None
     if data.get("birthDate"):
@@ -41,11 +50,6 @@ def validate_registration(data):
     gender = str(data.get("gender", "")).upper()
     if gender and gender not in Gender.__members__:
         errors["gender"] = "Pol mora biti MUSKI, ZENSKI ili DRUGO."
-
-    for field, max_len in [("firstName", 50), ("lastName", 50), ("country", 60),
-                           ("street", 100), ("streetNumber", 10)]:
-        if len(str(data.get(field, "")).strip()) > max_len:
-            errors[field] = f"Najvise {max_len} karaktera."
 
     for field, max_len in [("email", 120), ("firstName", 50), ("lastName", 50), ("country", 60),
                            ("street", 100), ("streetNumber", 10)]:
