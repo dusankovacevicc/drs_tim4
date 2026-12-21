@@ -99,6 +99,16 @@ Redis kljucevi: `auth:fail:<email>`, `auth:block:<email>` (TTL 15 min), `auth:bl
 | GET | `/api/users/me/role-request` | poslednji zahtev za ulogu autora (ili `null`) |
 | POST | `/api/users/me/role-request` | planinar salje zahtev za autora (`message` opciono) |
 
+## Admin panel (API)
+Sve rute traze ulogu ADMIN. Frontend: `/admin/zahtevi` i `/admin/korisnici`.
+| Metod | Putanja | Opis |
+|---|---|---|
+| GET | `/api/admin/users?q=&role=` | lista korisnika, pretraga po imenu/imejlu i filter po ulozi |
+| DELETE | `/api/admin/users/<id>` | brisanje naloga sa stazama i slikama (ne sebe i ne drugih admina) |
+| GET | `/api/admin/role-requests?status=PENDING\|ALL` | zahtevi za ulogu autora |
+| POST | `/api/admin/role-requests/<id>/approve` | odobri: korisnik postaje AUTOR i dobija imejl |
+| POST | `/api/admin/role-requests/<id>/reject` | odbij uz `reason` (obavezan, 3-500 karaktera); korisnik dobija imejl |
+
 Zastita ruta: `@role_required()` iz `app/auth/decorators.py` = samo prijavljen,
 `@role_required(Role.ADMIN)` = samo admin. Uloga se cita iz baze, korisnik je posle u `g.current_user`.
 Token se na frontendu cuva u `localStorage` pod kljucem `accessToken` (`TOKEN_KEY` u `src/api/client.js`);
