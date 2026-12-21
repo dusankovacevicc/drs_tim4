@@ -4,6 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from ..auth.decorators import role_required
 from ..extensions import db
 from ..models import Role, RoleRequest, RoleRequestStatus, User
+from ..realtime import emit_to_admins
 from ..uploads import UploadError, delete_image, save_image
 from . import users_bp
 from .validators import validate_profile, validate_role_request
@@ -96,4 +97,6 @@ def create_role_request():
     req = RoleRequest(user_id=user.id, message=message)
     db.session.add(req)
     db.session.commit()
+
+    emit_to_admins("role_request:new", req.to_dict(with_user=True))
     return jsonify(request=req.to_dict()), 201

@@ -23,6 +23,10 @@ class Config:
     UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", os.path.join(os.path.dirname(os.path.dirname(__file__)), "uploads"))
     MAX_CONTENT_LENGTH = int(os.getenv("MAX_UPLOAD_MB", "5")) * 1024 * 1024
 
+    # Preko Redis-a i drugi procesi (worker-i) mogu da salju WebSocket dogadjaje.
+    # Prazno = bez reda poruka (radi samo unutar jednog procesa, npr. testovi).
+    SOCKETIO_MESSAGE_QUEUE = os.getenv("SOCKETIO_MESSAGE_QUEUE", REDIS_URL) or None
+
     # Imejl: Engine stavlja poruke u red u Redis-u, a salje ih worker.py preko SMTP-a
     SMTP_HOST = os.getenv("SMTP_HOST", "")  # prazno = worker samo ispise imejl u log
     SMTP_PORT = int(os.getenv("SMTP_PORT", "1025"))

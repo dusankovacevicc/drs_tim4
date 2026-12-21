@@ -3,6 +3,7 @@ import { approveRoleRequest, listRoleRequests, rejectRoleRequest } from "../../a
 import { errorMessage } from "../../api/client";
 import AdminNav from "../../components/AdminNav";
 import Avatar from "../../components/Avatar";
+import { useSocketEvent } from "../../realtime/socket";
 import { formatDateTime } from "../../utils/format";
 
 const STATUS_LABELS = { PENDING: "Na čekanju", APPROVED: "Odobren", REJECTED: "Odbijen" };
@@ -11,6 +12,7 @@ export default function AdminRequestsPage() {
   const [status, setStatus] = useState("PENDING");
   const [requests, setRequests] = useState(null);
   const [error, setError] = useState("");
+  const [fresh, setFresh] = useState(() => new Set()); // id-jevi stigli preko WebSocket-a
 
   function changeStatus(next) {
     if (next === status) return;
@@ -19,10 +21,26 @@ export default function AdminRequestsPage() {
   }
 
   function handleDecided(req) {
-    setRequests((list) => (status === "PENDING"
+    setRequests((list) => list && (status === "PENDING"
       ? list.filter((r) => r.id !== req.id)
       : list.map((r) => (r.id === req.id ? req : r))));
   }
+
+  // Nov zahtev stize u realnom vremenu
+  useSocketEvent("role_request:new", (req) => {
+    setRequests((list) => (list && !list.some((r) => r.id === req.id) ? [req, ...list] : list));
+    setFresh((s) => new Set(s).add(req.id));
+  });
+
+  // Odluka (i drugog admina) i obrisan korisnik
+  useSocketEvent("role_request:decided", (req) => {
+    setRequests((list) => list && (status === "PENDING"
+      ? list.filter((r) => r.id !== req.id)
+      : list.map((r) => (r.id === req.id ? req : r))));
+  });
+  useSocketEvent("role_request:removed", ({ id }) => {
+    setRequests((list) => list && list.filter((r) => r.id !== id));
+  });
 
   useEffect(() => {
     listRoleRequests(status)
@@ -48,13 +66,13 @@ export default function AdminRequestsPage() {
       {requests?.length === 0 && <p className="muted">Nema zahteva.</p>}
 
       {requests?.map((req) => (
-        <RequestCard key={req.id} req={req} onDecided={handleDecided} />
+        <RequestCard key={req.id} req={req} isNew={fresh.has(req.id)} onDecided={handleDecided} />
       ))}
     </div>
   );
 }
 
-function RequestCard({ req, onDecided }) {
+function RequestCard({ req, isNew, onDecided }) {
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
@@ -81,11 +99,12 @@ function RequestCard({ req, onDecided }) {
 
   const u = req.user;
   return (
-    <article className="card request">
+    <article className={`card request ${isNew ? "request-new" : ""}`}>
       <div className="request-head">
         {u && <Avatar user={u} size={44} />}
         <div className="grow">
           <strong>{u ? `${u.firstName} ${u.lastName}` : "Obrisan korisnik"}</strong>
+          {isNew && <span className="badge badge-new">novo</span>}
           <div className="muted small">{u?.email} · poslato {formatDateTime(req.createdAt)}</div>
         </div>
         <span className={`badge badge-${req.status.toLowerCase()}`}>{STATUS_LABELS[req.status]}</span>

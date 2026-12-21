@@ -6,6 +6,7 @@ from ..emails import send_email
 from ..extensions import db
 from ..models import Role, RoleRequest, RoleRequestStatus, Trail, User
 from ..models.user import _utcnow
+from ..realtime import emit_to_admins, emit_to_user
 from ..uploads import delete_image
 from . import admin_bp
 
@@ -43,11 +44,17 @@ def delete_user(user_id):
     # a slike (profilna i slike staza) sklanjamo sa diska posle commit-a
     images = [user.profile_image_url]
     images += [url for (url,) in db.session.query(Trail.image_url).filter(Trail.author_id == user.id)]
+    pending_ids = [rid for (rid,) in db.session.query(RoleRequest.id).filter_by(
+        user_id=user.id, status=RoleRequestStatus.PENDING)]
     RoleRequest.query.filter_by(user_id=user.id).delete()
     db.session.delete(user)
     db.session.commit()
     for url in images:
         delete_image(url)
+
+    emit_to_user(user_id, "account:deleted", {})
+    for rid in pending_ids:  # da nestane iz liste zahteva kod ostalih admina
+        emit_to_admins("role_request:removed", {"id": rid})
     return "", 204
 
 
@@ -81,8 +88,11 @@ def _decide(request_id, approve, reason=None):
         user.role = Role.AUTOR
     db.session.commit()
 
+    data = req.to_dict(with_user=True)
+    emit_to_admins("role_request:decided", data)  # i ostalim adminima nestaje sa liste
+    emit_to_user(user.id, "role_request:decided", {**req.to_dict(), "role": user.role.value})
     _send_decision_email(user, req)
-    return jsonify(request=req.to_dict(with_user=True)), 200
+    return jsonify(request=data), 200
 
 
 def _send_decision_email(user, req):

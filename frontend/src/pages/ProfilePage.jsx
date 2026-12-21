@@ -9,6 +9,7 @@ import {
 } from "../api/users";
 import Avatar from "../components/Avatar";
 import { useAuth } from "../context/useAuth";
+import { useSocketEvent } from "../realtime/socket";
 import { formatDate, formatDateTime, ROLE_LABELS } from "../utils/format";
 import { GENDERS, imageError, validateProfile } from "../utils/validation";
 
@@ -187,6 +188,7 @@ function ProfileForm({ user, onSaved }) {
 const STATUS_LABELS = { PENDING: "na čekanju", APPROVED: "odobren", REJECTED: "odbijen" };
 
 function AuthorRequest({ user }) {
+  const { setUser } = useAuth();
   const [request, setRequest] = useState(undefined); // undefined = ucitava se, null = nema zahteva
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -195,6 +197,12 @@ function AuthorRequest({ user }) {
   useEffect(() => {
     getMyRoleRequest().then(setRequest).catch(() => setRequest(null));
   }, []);
+
+  // Admin je odlucio: status i uloga (i u navbaru) se menjaju bez osvezavanja stranice
+  useSocketEvent("role_request:decided", (data) => {
+    setRequest(data);
+    setUser((u) => (u ? { ...u, role: data.role } : u));
+  });
 
   if (user.role === "ADMIN") return null;
 

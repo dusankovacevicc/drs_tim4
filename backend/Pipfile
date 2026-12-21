@@ -13,6 +13,8 @@ redis = "*"
 pymysql = "*"
 cryptography = "*"
 python-dotenv = "*"
+flask-socketio = "*"
+simple-websocket = "*"
 
 [dev-packages]
 fakeredis = "*"
