@@ -6,6 +6,9 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import ProfilePage from "./pages/ProfilePage";
 import Register from "./pages/Register";
+import TrailFormPage from "./pages/TrailFormPage";
+import TrailListPage from "./pages/TrailListPage";
+import TrailPage from "./pages/TrailPage";
 
 export default function App() {
   return (
@@ -14,6 +17,10 @@ export default function App() {
         <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />
+
+          {/* Staze: lista i stranica staze su javne */}
+          <Route path="/staze" element={<TrailListPage />} />
+          <Route path="/staze/:id" element={<TrailPage />} />
 
           {/* Samo za neprijavljene */}
           <Route element={<GuestRoute />}>
@@ -24,6 +31,12 @@ export default function App() {
           {/* Samo prijavljeni (bilo koja uloga) */}
           <Route element={<ProtectedRoute />}>
             <Route path="/profil" element={<ProfilePage />} />
+          </Route>
+
+          {/* Samo autor: nova staza i izmena (da je to bas njegova staza proverava TrailFormPage) */}
+          <Route element={<ProtectedRoute roles={["AUTOR"]} />}>
+            <Route path="/staze/nova" element={<TrailFormPage />} />
+            <Route path="/staze/:id/izmena" element={<TrailFormPage />} />
           </Route>
 
           {/* Samo admin: ovde ide admin panel (lista korisnika, zahtevi za autora) */}
