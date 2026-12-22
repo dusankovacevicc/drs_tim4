@@ -4,6 +4,7 @@ import ProtectedRoute, { GuestRoute } from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import AdminRequestsPage from "./pages/admin/AdminRequestsPage";
 import AdminUsersPage from "./pages/admin/AdminUsersPage";
+import FavoritesPage from "./pages/FavoritesPage";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import ProfilePage from "./pages/ProfilePage";
@@ -33,6 +34,7 @@ export default function App() {
           {/* Samo prijavljeni (bilo koja uloga) */}
           <Route element={<ProtectedRoute />}>
             <Route path="/profil" element={<ProfilePage />} />
+            <Route path="/omiljene" element={<FavoritesPage />} />
           </Route>
 
           {/* Samo autor: nova staza i izmena (da je to bas njegova staza proverava TrailFormPage) */}

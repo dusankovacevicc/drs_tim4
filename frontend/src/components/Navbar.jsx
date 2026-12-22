@@ -12,6 +12,7 @@ export default function Navbar() {
       <nav>
         <NavLink to="/" end>Početna</NavLink>
         <NavLink to="/staze">Staze</NavLink>
+        {user && <NavLink to="/omiljene">Omiljene</NavLink>}
         {/* Ostali dodaju svoje linkove ovde */}
         {user?.role === "ADMIN" && <NavLink to="/admin">Admin</NavLink>}
       </nav>

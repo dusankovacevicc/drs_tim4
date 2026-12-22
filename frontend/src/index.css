@@ -110,3 +110,25 @@ a.button.secondary, label.button.secondary { background: #fff; color: #2e6b3f; }
 .request-message { font-style: italic; margin: 10px 0; }
 .badge-new { background: #2e6b3f; color: #fff; margin-left: 6px; }
 .request-new { border-color: #2e6b3f; box-shadow: 0 0 0 2px #cfe3d3; }
+
+/* Ocene, omiljene i komentari (Luka) */
+.interactions { margin-top: 14px; padding-top: 12px; border-top: 1px solid #eef1ee; align-items: flex-start; }
+.rating .row.tight { margin: 4px 0; }
+.stars { display: inline-flex; gap: 2px; font-size: 20px; line-height: 1; }
+.star { color: #d5dad5; }
+.star.on { color: #f2a900; }
+.stars.pick .star { background: none; border: none; padding: 0 1px; font-size: 24px; cursor: pointer; line-height: 1; }
+.stars.pick .star:disabled { cursor: default; opacity: 0.6; }
+.fav-btn { background: #fff; color: #a12020; border: 1px solid #f0c9c9; }
+.fav-btn.on { background: #fde4e4; border-color: #e7a3a3; }
+.comment-form { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #eef1ee; }
+.comment-form textarea, .comment-form input:not([type=file]) { width: 100%; box-sizing: border-box; }
+.comment-preview { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; }
+.comment { padding: 12px 0; border-bottom: 1px solid #eef1ee; }
+.comment:last-of-type { border-bottom: none; }
+.comment h3 { margin: 8px 0 4px; font-size: 15px; }
+.comment p { margin: 0 0 8px; }
+.comment-image { max-width: 100%; max-height: 260px; border-radius: 8px; display: block; }
+button.small { padding: 4px 10px; font-size: 12px; }
+.rating button.btn-link, .comment button.btn-link, .comment-form button.btn-link, .card .error button.btn-link { background: none; border: 0; color: #2e6b3f; padding: 0; text-decoration: underline; }
+.rating button.btn-link:disabled, .comment button.btn-link:disabled { color: #889; }
