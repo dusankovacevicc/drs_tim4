@@ -4,7 +4,8 @@ from sqlalchemy import or_
 from ..auth.decorators import role_required
 from ..emails import send_email
 from ..extensions import db
-from ..models import Role, RoleRequest, RoleRequestStatus, Trail, User
+from ..models import Role, RoleRequest, RoleRequestStatus, Trail, TrailComment, User
+from ..models.comment import comment_image_urls
 from ..models.user import _utcnow
 from ..realtime import emit_to_admins, emit_to_user
 from ..uploads import delete_image
@@ -44,6 +45,9 @@ def delete_user(user_id):
     # a slike (profilna i slike staza) sklanjamo sa diska posle commit-a
     images = [user.profile_image_url]
     images += [url for (url,) in db.session.query(Trail.image_url).filter(Trail.author_id == user.id)]
+    # slike njegovih komentara i komentara drugih na njegovim stazama
+    own_trail_ids = db.session.query(Trail.id).filter(Trail.author_id == user.id)
+    images += comment_image_urls(or_(TrailComment.user_id == user.id, TrailComment.trail_id.in_(own_trail_ids)))
     pending_ids = [rid for (rid,) in db.session.query(RoleRequest.id).filter_by(
         user_id=user.id, status=RoleRequestStatus.PENDING)]
     RoleRequest.query.filter_by(user_id=user.id).delete()
