@@ -25,6 +25,12 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Sesija vise ne vazi (401 ili obrisan nalog preko WebSocket-a): obrisi token i javi AuthContext-u
+export function handleUnauthorized(message) {
+  clearToken();
+  unauthorizedHandler?.(message);
+}
+
 // 401 = token istekao, opozvan (logout) ili nalog obrisan -> odjava i nazad na login.
 // Izuzetak je sam login, gde 401 znaci "pogresna lozinka".
 api.interceptors.response.use(
@@ -32,8 +38,7 @@ api.interceptors.response.use(
   (err) => {
     const isLogin = err.config?.url?.startsWith("/auth/login");
     if (err.response?.status === 401 && !isLogin && getToken()) {
-      clearToken();
-      unauthorizedHandler?.(err.response.data?.message);
+      handleUnauthorized(err.response.data?.message);
     }
     return Promise.reject(err);
   }

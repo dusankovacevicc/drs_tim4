@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { startTransition, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { fetchMe, loginUser, logoutUser } from "../api/auth";
 import { clearToken, getToken, onUnauthorized, setToken } from "../api/client";
+import { connectSocket, disconnectSocket } from "../realtime/socket";
 import { AuthContext } from "./useAuth";
 
 export function AuthProvider({ children }) {
@@ -19,11 +20,19 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
+  // WebSocket konekcija prati prijavljenog korisnika (Igor): otvara se posle prijave, zatvara pri odjavi
+  const userId = user?.id;
+  useEffect(() => {
+    if (userId) connectSocket();
+    else disconnectSocket();
+  }, [userId]);
+
   // Token istekao, opozvan ili nalog obrisan -> nazad na login
   useEffect(() => {
     onUnauthorized((message) => {
-      setUser(null);
       navigate("/login", { replace: true, state: { message } });
+      // u istom transition-u kao navigacija: inace ProtectedRoute preusmeri na login bez poruke
+      startTransition(() => setUser(null));
     });
     return () => onUnauthorized(null);
   }, [navigate]);

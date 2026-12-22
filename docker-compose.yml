@@ -28,6 +28,7 @@ services:
       # U Docker mrezi se servisi zovu po imenu, zato "mysql" i "redis" umesto "localhost"
       DATABASE_URL: mysql+pymysql://root:root@mysql:3306/drs
       REDIS_URL: redis://redis:6379/0
+      SOCKETIO_MESSAGE_QUEUE: redis://redis:6379/0
     volumes:
       - uploads:/app/uploads   # slike ostaju i kad se kontejner ponovo napravi
     ports:

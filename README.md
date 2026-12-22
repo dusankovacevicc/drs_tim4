@@ -127,6 +127,20 @@ send_email(user.email, "Zahtev za autora je odobren", "Sada mozete da dodajete s
 - Pravi SMTP u Docker-u: napravi `.env` pored `docker-compose.yml` (ne ide na git) sa
   `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_TLS=1`, `SMTP_USER=...`, `SMTP_PASSWORD=...` (app password) i po zelji `SMTP_FROM=Ime <adresa>`.
 
+## WebSocket (real-time)
+Flask-SocketIO, zajednicki za sve. Frontend se povezuje sa JWT tokenom posle prijave (AuthContext),
+a Engine ga stavlja u sobu `user:<id>`, i admina jos u sobu `admins`. Odjavljen token se odbija.
+- Backend: `from app.realtime import emit_to_user, emit_to_admins` pa `emit_to_user(id, "dogadjaj", data)`.
+- Zaseban proces (worker): `SocketIO(message_queue=REDIS_URL).emit("dogadjaj", data, to="user:5")`.
+- Frontend: `useSocketEvent("dogadjaj", (data) => ...)` iz `src/realtime/socket.js`.
+
+| Dogadjaj | Kome | Kada |
+|---|---|---|
+| `role_request:new` | admins | planinar poslao zahtev za autora |
+| `role_request:decided` | admins i podnosilac | admin odobrio ili odbio zahtev |
+| `role_request:removed` | admins | obrisan korisnik koji je imao zahtev na cekanju |
+| `account:deleted` | obrisani korisnik | admin obrisao nalog (frontend ga odjavljuje) |
+
 ## Git pravila
 - `main` je uvek ispravan; niko ne pushuje direktno na njega.
 - Svako radi na svojoj grani: `feature/<sta-radis>` (npr. `feature/trails-crud`).

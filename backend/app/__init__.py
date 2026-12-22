@@ -2,7 +2,7 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 
 from .config import Config
-from .extensions import db, jwt, migrate, redis_client
+from .extensions import db, jwt, migrate, redis_client, socketio
 
 
 def create_app(config_class=Config, redis_override=None):
@@ -14,6 +14,14 @@ def create_app(config_class=Config, redis_override=None):
     jwt.init_app(app)
     redis_client.init_app(app, redis_override)
     CORS(app, origins=[app.config["CLIENT_URL"]])
+    # realtime pre init_app: tako se njegovi handleri (connect...) vezu za server
+    from . import realtime  # noqa: F401
+    socketio.init_app(
+        app,
+        cors_allowed_origins=[app.config["CLIENT_URL"]],
+        message_queue=app.config["SOCKETIO_MESSAGE_QUEUE"],
+        async_mode="threading",
+    )
 
     from .auth import auth_bp
     app.register_blueprint(auth_bp, url_prefix="/api/auth")

@@ -108,3 +108,5 @@ a.button.secondary, label.button.secondary { background: #fff; color: #2e6b3f; }
 .badge-rejected { background: #fde4e4; color: #a12020; }
 .request-head { display: flex; gap: 12px; align-items: center; }
 .request-message { font-style: italic; margin: 10px 0; }
+.badge-new { background: #2e6b3f; color: #fff; margin-left: 6px; }
+.request-new { border-color: #2e6b3f; box-shadow: 0 0 0 2px #cfe3d3; }

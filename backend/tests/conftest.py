@@ -10,6 +10,7 @@ class TestConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"  # samo za testove, aplikacija koristi MySQL
     JWT_SECRET_KEY = "tajna-samo-za-testove-dovoljno-dugacka"
     TESTING = True
+    SOCKETIO_MESSAGE_QUEUE = None  # testovi ne koriste pravi Redis
 
 
 @pytest.fixture
