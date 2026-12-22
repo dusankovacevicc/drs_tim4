@@ -99,6 +99,21 @@ Redis kljucevi: `auth:fail:<email>`, `auth:block:<email>` (TTL 15 min), `auth:bl
 | GET | `/api/users/me/role-request` | poslednji zahtev za ulogu autora (ili `null`) |
 | POST | `/api/users/me/role-request` | planinar salje zahtev za autora (`message` opciono) |
 
+## Ocene, omiljene i komentari (API)
+Sve pod `/api/trails/<id>/...`. GET je javan (prijavljenom vraca i njegove podatke), ostalo trazi prijavu.
+Autor ne ocenjuje i ne dodaje u omiljene svoju stazu (403).
+| Metod | Putanja | Opis |
+|---|---|---|
+| GET | `/api/trails/<id>/rating` | `{average, count, mine}` |
+| PUT | `/api/trails/<id>/rating` | `{"value": 1-5}`, daje ili menja svoju ocenu |
+| DELETE | `/api/trails/<id>/rating` | povlaci svoju ocenu |
+| GET | `/api/trails/<id>/favorite` | `{count, isFavorite}` |
+| PUT / DELETE | `/api/trails/<id>/favorite` | dodaje / uklanja iz omiljenih |
+| GET | `/api/trails/favorites?page=&perPage=` | moje omiljene staze, poslednja dodata prva |
+| GET | `/api/trails/<id>/comments?perPage=&before=` | komentari, najnoviji prvi; `before=<id>` za "Ucitaj jos", `hasMore` |
+| POST | `/api/trails/<id>/comments` | `title` (do 100), `text` (do 2000), `image` opciono (multipart); autoru staze ide imejl |
+| DELETE | `/api/trails/<id>/comments/<cid>` | svoj komentar, admin bilo koji |
+
 ## Admin panel (API)
 Sve rute traze ulogu ADMIN. Frontend: `/admin/zahtevi` i `/admin/korisnici`.
 | Metod | Putanja | Opis |
