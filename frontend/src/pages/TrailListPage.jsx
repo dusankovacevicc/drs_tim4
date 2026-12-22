@@ -104,7 +104,8 @@ export default function TrailListPage() {
   );
 }
 
-function TrailCard({ trail }) {
+// Koristi se i na stranici "Moje omiljene staze"
+export function TrailCard({ trail }) {
   return (
     <Link to={`/staze/${trail.id}`} className="trail-card">
       {trail.imageUrl

@@ -3,6 +3,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { errorMessage, mediaUrl } from "../api/client";
 import { deleteTrail, getTrail } from "../api/trails";
 import Avatar from "../components/Avatar";
+import FavoriteButton from "../components/interactions/FavoriteButton";
+import TrailComments from "../components/interactions/TrailComments";
+import TrailRating from "../components/interactions/TrailRating";
 import { useAuth } from "../context/useAuth";
 import { formatDate } from "../utils/format";
 import {
@@ -63,6 +66,12 @@ export default function TrailPage() {
           <span className="muted small">· objavljeno {formatDate(trail.createdAt)}</span>
         </div>
 
+        <div className="row interactions">
+          <TrailRating trailId={trail.id} authorId={trail.author.id} />
+          <span className="grow" />
+          <FavoriteButton trailId={trail.id} authorId={trail.author.id} />
+        </div>
+
         {isOwner && (
           <div className="row">
             <Link className="button secondary" to={`/staze/${trail.id}/izmena`}>Izmeni stazu</Link>
@@ -117,7 +126,9 @@ export default function TrailPage() {
         </ol>
       </section>
 
-      {/* Ovde ostali dodaju: uslovi na vrhu, ocene, komentari, dnevnik prelazaka */}
+      <TrailComments key={trail.id} trailId={trail.id} />
+
+      {/* Ovde ostali dodaju: uslovi na vrhu, dnevnik prelazaka */}
     </div>
   );
 }
