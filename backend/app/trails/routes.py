@@ -3,7 +3,8 @@ from sqlalchemy import func
 
 from ..auth.decorators import role_required
 from ..extensions import db
-from ..models import Difficulty, Role, Trail, TrailStep, TrailType
+from ..models import Difficulty, Role, Trail, TrailComment, TrailStep, TrailType
+from ..models.comment import comment_image_urls
 from ..uploads import UploadError, delete_image, save_image
 from . import trails_bp
 from .validators import validate_trail
@@ -145,10 +146,11 @@ def delete_trail(trail_id):
     trail, err = _get_own_trail(trail_id)
     if err:
         return err
-    image = trail.image_url
+    images = [trail.image_url] + comment_image_urls(TrailComment.trail_id == trail.id)
     db.session.delete(trail)
     db.session.commit()
-    delete_image(image)
+    for url in images:
+        delete_image(url)
     return "", 204
 
 
