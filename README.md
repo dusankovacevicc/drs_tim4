@@ -99,6 +99,35 @@ Redis kljucevi: `auth:fail:<email>`, `auth:block:<email>` (TTL 15 min), `auth:bl
 | GET | `/api/users/me/role-request` | poslednji zahtev za ulogu autora (ili `null`) |
 | POST | `/api/users/me/role-request` | planinar salje zahtev za autora (`message` opciono) |
 
+## Staze (API)
+GET je javan. Novu stazu pravi samo korisnik sa ulogom AUTOR, a menja je i brise samo autor te staze (ostali, i admin, dobijaju 403).
+| Metod | Putanja | Opis |
+|---|---|---|
+| GET | `/api/trails` | lista, najnovije prve: `{trails, total, page, pages}` (skraceni podaci); filteri i strane ispod |
+| GET | `/api/trails/mountains` | `{mountains}`: masivi koji imaju bar jednu stazu (za filter) |
+| GET | `/api/trails/<id>` | `{trail}` sa svim podacima; 404 ako ne postoji |
+| POST | `/api/trails` | nova staza (JSON), vraca 201 i `{trail}` |
+| PUT | `/api/trails/<id>` | izmena; salju se sva polja, ne samo promenjena |
+| DELETE | `/api/trails/<id>` | brise stazu, njene ocene, komentare i slike; vraca 204 |
+| POST / DELETE | `/api/trails/<id>/image` | upload (`multipart`, polje `image`) / brisanje slike staze; vraca `{trail}` |
+
+Parametri liste (svi opcioni): `q` (deo naziva), `mountain`, `difficulty`, `trailType`, `authorId`, `page`, `perPage` (12, najvise 50).
+
+Polja za POST i PUT (sva obavezna, osim oznaka):
+- Tekst: `name` (3-150), `mountain` (2-80), `equipment` (2-2000).
+- `trailType`: `KRUZNA`, `JEDNOSMERNA`, `USPON_NA_VRH`, `GREBENSKA`, `UZ_REKU`
+- `difficulty`: `LAKA`, `SREDNJA`, `ZAHTEVNA`
+- `season`: `PROLECE`, `LETO`, `JESEN`, `ZIMA`, `CELA_GODINA`
+- `departureTime`: `RANO_JUTRO`, `JUTRO`, `PREPODNE`, `POPODNE`
+- Brojevi: `lengthKm` (0.1-500), `elevationGainM` (0-9000), `highestPointM` (0-8849), `durationMinutes` (1-10080),
+  `groupSizeMin` i `groupSizeMax` (1-100), `peakLatitude` i `peakLongitude` (koordinate najvise tacke, za prognozu).
+- `steps`: deonice rute redom, niz od 1 do 30 tekstova (svaki do 1000 karaktera).
+- Oznake (`true`/`false`, podrazumevano `false`): `isMarked`, `hasWaterSource`, `hasMountainHut`, `kidFriendly`, `petsAllowed`.
+
+Neispravni podaci vracaju 400 sa `errors` (polje -> poruka). Ista pravila su na dva mesta, menjaj ih zajedno:
+`backend/app/trails/validators.py` i `frontend/src/utils/trailValidation.js`.
+Frontend: `/staze` i `/staze/:id` su javne, `/staze/nova` i `/staze/:id/izmena` samo za autora.
+
 ## Ocene, omiljene i komentari (API)
 Sve pod `/api/trails/<id>/...`. GET je javan (prijavljenom vraca i njegove podatke), ostalo trazi prijavu.
 Autor ne ocenjuje i ne dodaje u omiljene svoju stazu (403).
