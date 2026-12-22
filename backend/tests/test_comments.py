@@ -158,3 +158,32 @@ def test_admin_brise_nalog_sa_komentarima_i_slikama(client, trail, emails):
     ana_url = post_comment(client, trail_id, ana, image=PNG).json["comment"]["imageUrl"]
     assert client.delete(f"/api/admin/users/{ana_id}", headers=auth(admin)).status_code == 204
     assert TrailComment.query.count() == 0 and client.get(ana_url).status_code == 404
+
+
+def test_novi_red_iz_browsera_se_broji_kao_jedan_znak(client, trail, emails):
+    trail_id, _ = trail
+    _, token = make_user(client, "ana@test.com")
+    text = ("x" * 99 + "\n") * 19 + "x" * 98  # 1998 znakova, 19 novih redova
+    r = post_comment(client, trail_id, token, text=text.replace("\n", "\r\n"))  # kako ga salje browser
+    assert r.status_code == 201
+    assert r.json["comment"]["text"] == text
+
+
+def test_ucitaj_jos_posle_brisanja_i_novog_komentara(client, trail, emails):
+    trail_id, _ = trail
+    _, token = make_user(client, "ana@test.com")
+    for i in range(12):
+        post_comment(client, trail_id, token, title=f"K{i}")
+    first = client.get(f"/api/trails/{trail_id}/comments?perPage=10").json
+    assert first["hasMore"] is True
+    shown = [c["title"] for c in first["comments"]]  # K11 ... K2
+
+    # u medjuvremenu: jedan obrisan, jedan nov
+    client.delete(f"/api/trails/{trail_id}/comments/{first['comments'][0]['id']}", headers=auth(token))
+    post_comment(client, trail_id, token, title="Nov")
+
+    last_id = first["comments"][-1]["id"]
+    more = client.get(f"/api/trails/{trail_id}/comments?perPage=10&before={last_id}").json
+    assert [c["title"] for c in more["comments"]] == ["K1", "K0"]  # nista preskoceno, nista dvaput
+    assert more["hasMore"] is False and more["total"] == 12
+    assert len(set(shown) | {"K1", "K0"}) == 12

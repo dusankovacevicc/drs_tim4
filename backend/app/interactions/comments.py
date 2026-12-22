@@ -29,7 +29,8 @@ def _int_arg(name, default):
 
 def _text(data, name):
     value = data.get(name)
-    return "" if value is None else str(value).strip()
+    # browser pri slanju forme svaki novi red salje kao \r\n; brojimo ga kao jedan znak
+    return "" if value is None else str(value).replace("\r\n", "\n").replace("\r", "\n").strip()
 
 
 def validate_comment(data):
@@ -63,20 +64,31 @@ def _notify_author(trail, comment):
 
 @interactions_bp.get("/<int:trail_id>/comments")
 def list_comments(trail_id):
-    """Javno: komentari na stazu, najnoviji prvi. Strane: page, perPage."""
+    """Javno: komentari na stazu, najnoviji prvi.
+
+    Za "Ucitaj jos" frontend salje before=<id poslednjeg prikazanog>, pa dobija samo starije od njega.
+    Tako brisanje ili novi komentar u medjuvremenu ne preskacu i ne ponavljaju komentare,
+    sto bi se desilo sa page=2. Strane (page) i dalje rade.
+    """
     _, err = _trail_or_404(trail_id)
     if err:
         return err
     page = max(_int_arg("page", 1), 1)
     per_page = min(max(_int_arg("perPage", DEFAULT_PER_PAGE), 1), MAX_PER_PAGE)
-    result = (TrailComment.query.filter_by(trail_id=trail_id)
-              .order_by(TrailComment.created_at.desc(), TrailComment.id.desc())
-              .paginate(page=page, per_page=per_page, error_out=False))
+    query = TrailComment.query.filter_by(trail_id=trail_id)
+    total = query.count()
+    before = _int_arg("before", None)
+    if before:
+        query = query.filter(TrailComment.id < before)
+        page = 1
+    # id raste redom upisa, pa je "najnoviji prvi" isto sto i id opadajuce
+    result = query.order_by(TrailComment.id.desc()).paginate(page=page, per_page=per_page, error_out=False)
     return jsonify(
         comments=[c.to_dict() for c in result.items],
-        total=result.total,
+        total=total,
         page=result.page,
         pages=result.pages,
+        hasMore=result.has_next,
     ), 200
 
 
