@@ -130,5 +130,5 @@ a.button.secondary, label.button.secondary { background: #fff; color: #2e6b3f; }
 .comment p { margin: 0 0 8px; }
 .comment-image { max-width: 100%; max-height: 260px; border-radius: 8px; display: block; }
 button.small { padding: 4px 10px; font-size: 12px; }
-.rating button.btn-link, .comment button.btn-link, .comment-form button.btn-link { background: none; border: 0; color: #2e6b3f; padding: 0; text-decoration: underline; }
+.rating button.btn-link, .comment button.btn-link, .comment-form button.btn-link, .card .error button.btn-link { background: none; border: 0; color: #2e6b3f; padding: 0; text-decoration: underline; }
 .rating button.btn-link:disabled, .comment button.btn-link:disabled { color: #889; }

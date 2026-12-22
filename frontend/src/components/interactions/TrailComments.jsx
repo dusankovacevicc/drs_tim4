@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { errorMessage, mediaUrl } from "../../api/client";
 import { addComment, deleteComment, listComments } from "../../api/interactions";
@@ -14,25 +14,31 @@ const PER_PAGE = 10;
 // Komentari na stazu: lista (najnoviji prvi, "Učitaj još") i forma za novi komentar
 export default function TrailComments({ trailId }) {
   const { user } = useAuth();
-  const [data, setData] = useState(null); // { comments, total, page, pages }
+  const [data, setData] = useState(null); // { comments, total, hasMore }
   const [error, setError] = useState("");
   const [loadingMore, setLoadingMore] = useState(false);
 
-  useEffect(() => {
-    listComments(trailId, { page: 1, perPage: PER_PAGE })
-      .then(setData)
-      .catch((err) => setError(errorMessage(err, "Komentare nije moguće učitati.")));
-  }, [trailId]);
+  const load = useCallback(() => listComments(trailId, { perPage: PER_PAGE })
+    .then(({ comments, total, hasMore }) => setData({ comments, total, hasMore }))
+    .catch((err) => setError(errorMessage(err, "Komentare nije moguće učitati."))), [trailId]);
 
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  function retry() {
+    setError("");
+    load();
+  }
+
+  // "Učitaj još" traži komentare starije od poslednjeg prikazanog (before=id), a ne "stranu 2":
+  // tako brisanje ili novi komentar u međuvremenu ne preskaču i ne ponavljaju nijedan komentar
   async function loadMore() {
     setLoadingMore(true);
     try {
-      const next = await listComments(trailId, { page: data.page + 1, perPage: PER_PAGE });
-      // komentar se mogao pojaviti dvaput ako je u medjuvremenu stigao novi
-      setData((d) => ({
-        ...next,
-        comments: [...d.comments, ...next.comments.filter((c) => !d.comments.some((o) => o.id === c.id))],
-      }));
+      const last = data.comments[data.comments.length - 1];
+      const next = await listComments(trailId, { perPage: PER_PAGE, before: last.id });
+      setData((d) => ({ comments: [...d.comments, ...next.comments], total: next.total, hasMore: next.hasMore }));
     } catch (err) {
       setError(errorMessage(err, "Komentare nije moguće učitati."));
     } finally {
@@ -52,11 +58,17 @@ export default function TrailComments({ trailId }) {
     <section className="card">
       <h2>Komentari{data ? ` (${data.total})` : ""}</h2>
 
-      {user
+      {/* forma tek kad je lista učitana, da novi komentar ima gde da se doda */}
+      {data && (user
         ? <CommentForm trailId={trailId} onAdded={handleAdded} />
-        : <p className="muted small"><Link to="/login">Prijavite se</Link> da biste ostavili komentar.</p>}
+        : <p className="muted small"><Link to="/login">Prijavite se</Link> da biste ostavili komentar.</p>)}
 
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="error">
+          {error}{" "}
+          {!data && <button type="button" className="btn-link small" onClick={retry}>Pokušaj ponovo</button>}
+        </p>
+      )}
       {!data && !error && <p>Učitavanje...</p>}
       {data?.total === 0 && <p className="muted">Još nema komentara. Budite prvi!</p>}
 
@@ -64,7 +76,7 @@ export default function TrailComments({ trailId }) {
         <Comment key={c.id} trailId={trailId} comment={c} onDeleted={handleDeleted} />
       ))}
 
-      {data && data.comments.length < data.total && (
+      {data?.hasMore && (
         <div className="row pager">
           <button type="button" className="secondary" onClick={loadMore} disabled={loadingMore}>
             {loadingMore ? "Učitavanje..." : "Učitaj još"}
